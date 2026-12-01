@@ -63,8 +63,10 @@ function setupQuestion(box) {
   }
   foot.append(verdict, check, retry);
   list.after(foot);
+  // La explicación queda visible pero plegada: se puede abrir sin responder,
+  // y al responder se abre sola.
   const details = [...body.querySelectorAll(":scope > details.box")];
-  for (const d of details) d.hidden = true;
+  for (const d of details) d.open = false;
 
   const answer = () => {
     box.classList.add("is-answered");
@@ -82,10 +84,7 @@ function setupQuestion(box) {
     verdict.className = "q-verdict " + (ok ? "is-ok" : "is-bad");
     check.hidden = true;
     retry.hidden = false;
-    for (const d of details) {
-      d.hidden = false;
-      d.open = true;
-    }
+    for (const d of details) d.open = true;
   };
   const choose = (li) => {
     if (box.classList.contains("is-answered")) return;
@@ -117,7 +116,7 @@ function setupQuestion(box) {
     verdict.textContent = "";
     check.hidden = !multi;
     retry.hidden = true;
-    for (const d of details) d.hidden = true;
+    for (const d of details) d.open = false;
   });
 }
 

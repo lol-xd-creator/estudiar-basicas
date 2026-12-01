@@ -413,6 +413,9 @@ details.box.libro summary { color: var(--muted); font-weight: 500; font-style: i
 details.box.libro[open] { background: color-mix(in srgb, var(--faint) 5%, transparent); }
 .box-title { font-weight: 650; color: var(--c); font-size: 13.5px; margin-bottom: 2px; }
 .box.details .box-title, .box.details summary { color: var(--text-strong); }
+/* La etiqueta de los desplegables (Solución, Explicación) no hereda el color
+   del borde, que es casi del color del fondo: se lee en los dos temas. */
+.box.details summary .box-kind { color: var(--muted); }
 .box-body > :first-child { margin-top: 0.2rem; }
 .box-body > :last-child { margin-bottom: 0.1rem; }
 .box figure.code { background: var(--code-bg); }
