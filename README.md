@@ -2,7 +2,7 @@
 
 Plataforma para estudiar un **curso de 6 meses de Python e IA** (arrancó en **diciembre de 2026**). Organiza el material de estudio, los desafíos, los exámenes y las entrevistas habladas. También los proyectos de Python, de IA y de los dos, documentados como trabajo. El **▦ Panel** (`#/panel`, `Ctrl+Shift+P`) es el panel de control de todo eso: muestra el avance por mes, los proyectos por estado, las próximas entregas y las notas.
 
-Es un **fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas)**, la app de matemática de la facultad, que sigue por su lado. Conserva todo lo de ella: fórmulas LaTeX, demostraciones paso a paso, gráficos 2D/3D, Python ejecutable en el navegador (Pyodide) y la descarga de todo el mapa en un HTML que anda sin internet.
+Es un **fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas)**, la app de matemática de la facultad, que sigue por su lado. Vive en el **mismo repo**, en la rama **`estudiar-desarrollo`**. Conserva todo lo de ella: fórmulas LaTeX, demostraciones paso a paso, gráficos 2D/3D, Python ejecutable en el navegador (Pyodide) y la descarga de todo el mapa en un HTML que anda sin internet.
 
 > **Si sos un agente de IA** (Claude, Codex, Cursor…), leé primero [AGENTS.md](AGENTS.md): ahí están las reglas, la arquitectura, el estado y el próximo paso.
 

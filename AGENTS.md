@@ -11,7 +11,7 @@ Es una plataforma local (y opcionalmente en un VPS) para estudiar un **curso de 
   - El material de estudio, los desafíos, los exámenes y las entrevistas habladas.
   - Los proyectos reales (de Python, de IA y de los dos), **documentados como trabajo**: objetivo, estructura, decisiones técnicas, problemas, entregables y aprendizajes. La plataforma no ejecuta los proyectos: los documenta.
 - **El panel (`#/panel`):** es el panel de control de todo. Junta las fichas de las notas y muestra el avance por mes, los proyectos por estado, las entregas y las notas.
-- **De dónde sale:** es un fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas), la app de matemática de la facultad del mismo usuario, que vive en `D:\PROYECTOS\estudiar-basicas`. Los cambios a la app de matemática van allá, y los del curso, acá. No se sincronizan solos: si algo de base sirve para las dos, hay que pasarlo a mano o con `git cherry-pick`.
+- **De dónde sale:** es un fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas), la app de matemática de la facultad del mismo usuario, que vive en `D:\PROYECTOS\estudiar-basicas`. **Las dos viven en el mismo repo de GitHub (`lol-xd-creator/estudiar-basicas`), en ramas distintas.** La app de matemática está en `main` y otras ramas; esta app, en la rama **`estudiar-desarrollo`**, que se trabaja desde la carpeta `D:PROYECTOSestudiar-desarrollo`. Los cambios a la app de matemática van a sus ramas, y los del curso, a `estudiar-desarrollo`. No se mergea una rama en la otra. No se sincronizan solos: si algo de base sirve para las dos, hay que pasarlo a mano o con `git cherry-pick`.
 
 ## Reglas
 
