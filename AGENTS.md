@@ -1,0 +1,117 @@
+# Estudiar desarrollo: contexto para agentes de IA
+
+> Este archivo es la fuente única de contexto para cualquier IA que trabaje en este repo (Claude, Codex, Cursor, Gemini…).
+> `CLAUDE.md` lo importa. Si algo cambia, se actualiza **acá**, y el estado también en el `README.md`.
+
+## Qué es
+
+Es una plataforma local (y opcionalmente en un VPS) para estudiar un **curso de 6 meses de Python e IA**. El curso arrancó en **diciembre de 2026**, que es el mes 1, y termina en mayo de 2027.
+
+- **Qué organiza:**
+  - El material de estudio, los desafíos, los exámenes y las entrevistas habladas.
+  - Los proyectos reales (de Python, de IA y de los dos), **documentados como trabajo**: objetivo, estructura, decisiones técnicas, problemas, entregables y aprendizajes. La plataforma no ejecuta los proyectos: los documenta.
+- **El panel (`#/panel`):** es el panel de control de todo. Junta las fichas de las notas y muestra el avance por mes, los proyectos por estado, las entregas y las notas.
+- **De dónde sale:** es un fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas), la app de matemática de la facultad del mismo usuario, que vive en `D:\PROYECTOS\estudiar-basicas`. Los cambios a la app de matemática van allá, y los del curso, acá. No se sincronizan solos: si algo de base sirve para las dos, hay que pasarlo a mano o con `git cherry-pick`.
+
+## Reglas
+
+- **Idioma:** el usuario habla castellano rioplatense (voseo). La interfaz, la documentación, los comentarios del código y los commits van en español. Los identificadores del código pueden ir en inglés o en español; seguí lo que ya hay en cada archivo.
+- **Commits:** solo cuando el usuario lo pide. Que sean chicos, por funcionalidad, con mensaje descriptivo en español.
+- **Sin dependencias en runtime:**
+  - El servidor es Node 24 puro (`node:http`, `node:sqlite`).
+  - Las librerías del navegador se copian a `public/vendor/` con `npm run vendor`, desde las devDependencies.
+  - No se cargan scripts ni fuentes de CDNs en la página: la CSP de `server.js` lo impide, y la app tiene que andar sin internet.
+- **Seguridad:**
+  - markdown-it corre con `html: false`.
+  - Todo texto que venga de una nota y se inserte con `innerHTML` se escapa (ver `esc` y `escAttr`).
+  - Nada de `eval`: las expresiones de los gráficos tienen su propio parser (`mathexpr.js`).
+- **Finales de renglón:** los archivos usan CRLF (`core.autocrlf=true`). Si editás con scripts, respetalo.
+- **Pruebas:** `npm test` tiene que pasar antes de cerrar un cambio. Si sumás una funcionalidad, sumá su prueba en `test/`.
+- **Probar en el navegador:** `npm start` y después <http://localhost:8092>. El puerto es el **8092**, porque estudiar-basicas usa el 8091. En el `.claude/launch.json` de `D:\PROYECTOS` está como `desarrollo`.
+- **Decisiones de diseño:** al usuario le gusta que se las cuenten mientras se trabaja. La interfaz tiene que ser sobria y cuidada.
+
+## Arquitectura
+
+```arbol
+server.js                 HTTP: estáticos, API JSON, imágenes, login, CSP
+src/
+  db.js                   SQLite: árbol de notas; tree() con tipo/estado, panel() con las fichas
+  auth.js                 login de un usuario (scrypt + cookie firmada)
+  seed/                   notas de una base vacía (guías y ejemplos)
+public/
+  index.html              la app (árbol | nota | panel)
+  desarrollo.css          lo propio del fork: tema neón, fuentes, ficha, cajas, panel
+  js/
+    app.js                arranque y ruteo: #/n/<id> (nota) y #/panel
+    meta.js               ficha --- de las notas (Node y navegador)
+    panel.js              panel de control
+    render.js             Markdown → HTML: cajas :::, ficha, código, fórmulas
+    enhance.js            interacción: preguntas, puntaje, entrevistas, criterios
+    codehighlight.js      colores de bash/JS/JSON/SQL/YAML/… y ```arbol
+    pyhighlight.js        colores de Python
+    pyrun.js, py-worker.js   ejecutar Python con Pyodide en un worker (10 s de corte)
+  vendor/                 MathJax, markdown-it, pyodide, fonts (npm run vendor)
+contenido/                material cargable por API (rama.mjs + cargar.mjs por carpeta)
+test/                     node --test
+```
+
+### La ficha
+
+Es un bloque al principio del contenido de la nota. Lo leen `meta.js` y, a partir de ahí, `db.panel()`, `render.js` y `panel.js`:
+
+```yaml
+---
+tipo: proyecto        # modulo | material | desafio | examen | entrevista | proyecto
+estado: en curso      # pendiente | en curso | hecho | entregado
+mes: 2                # 1..6 (diciembre = 1)
+semana: 7
+entrega: 2027-02-15
+horas: 12
+nota: 8.5             # o 17/20 (se pasa a /10)
+stack: Python, FastAPI
+repo: https://github.com/…
+demo: https://…
+inicio: 2026-12-01    # solo en la ficha del curso: con esto el panel sabe el mes actual
+---
+```
+
+- **En la vista:** la ficha se dibuja como una tarjeta y en el Markdown se reemplaza por renglones vacíos, para no correr los números de renglón del editor.
+- **En el panel:** cuentan las notas con `tipo`, salvo `modulo`. `inicio` está hoy en la ficha de "Guía: el curso de Python e IA". Si se crea una nota raíz del curso, conviene mudarlo ahí.
+
+### Cajas `:::`
+
+- **Dónde se definen:** en `BOXES`, en `render.js`. El formato es `nombre: [clase CSS, rótulo, ¿numerada?]`.
+- **Plantillas del editor:** van en `BLOCKS`, en `md-format.js`, y en el `<select id="box-select">` de `index.html`.
+- **Interacción:** si la caja necesita comportamiento, va en `enhance.js`. Ese archivo se reutiliza tal cual dentro del HTML descargado, así que **no puede importar nada**.
+
+## Próximo paso: librerías de IA en el navegador
+
+**Pendiente; todavía no se empezó.** El objetivo es que los bloques ```` ```python ```` puedan usar **numpy, pandas, matplotlib y scikit-learn**, y que los gráficos de matplotlib se vean en la nota.
+
+### Cómo encararlo
+
+1. **Paquetes.** El paquete npm `pyodide` trae solo el núcleo; los wheels de cada librería se publican aparte, con la misma versión. Hay que sumarle a `scripts/vendor.mjs` la descarga de los wheels que haga falta, con sus dependencias, que se leen en `pyodide-lock.json`.
+   - Los wheels se bajan de `https://cdn.jsdelivr.net/pyodide/v<versión>/full/` y quedan en `public/vendor/pyodide/`.
+   - No se cargan del CDN en tiempo de ejecución: la CSP lo impide y la app tiene que andar offline.
+2. **Carga.** En `py-worker.js`, antes de ejecutar, llamar a `pyodide.loadPackagesFromImports(code)`. Así se cargan solo las librerías que el bloque importa, y una sola vez.
+   - El corte de 10 s de `pyrun.js` no tiene que contar el tiempo de carga. Hoy ya distingue el primer arranque con `booted`.
+3. **matplotlib.** Usar el backend `Agg`. Después de ejecutar, guardar cada figura abierta como PNG en base64, devolverla en la respuesta del worker (por ejemplo `{ images: [...] }`) y mostrarla debajo de la salida en `pyrun.js`. Al final, cerrar las figuras.
+4. **Peso.**
+   - Tamaños aproximados: numpy unos 8 MB, pandas unos 12 MB, matplotlib unos 10 MB, y scikit-learn unos 10 MB más scipy, que pesa unos 30 MB.
+   - **Decisión abierta:** commitear los wheels, como hoy se hace con el núcleo de Pyodide, o sumarlos al `.gitignore` y generarlos con `npm run vendor`. Consultarlo con el usuario.
+   - Cualquiera sea la decisión, la carga tiene que ser bajo demanda: nunca al abrir la página.
+5. **Pruebas y guía.**
+   - Sumar una prueba de que el lock trae los paquetes esperados.
+   - Sumar a "Guía: el curso de Python e IA" (`src/seed/00-guia-curso.md`) un ejemplo con numpy y matplotlib.
+   - Probarlo en el navegador.
+
+### Lo que no hay que romper
+
+- El HTML descargado (`export.js`) no ejecuta Python: solo muestra el código. Eso puede seguir así.
+- La CSP ya tiene `'wasm-unsafe-eval'`. No hace falta `unsafe-eval`.
+
+## Después
+
+- **Deploy:** adaptar `deploy/` y `DEPLOY.md`, que siguen siendo los de estudiar-basicas. Hay que cambiar el nombre del servicio, el usuario, la carpeta y el puerto (8092).
+- **Contenido real del curso:** cargarlo mes por mes. Lo ideal es guardarlo en `contenido/curso/` con su `cargar.mjs`, como `contenido/python/`, así se puede volver a cargar.
+- **Grabaciones de las entrevistas:** hoy quedan solo en el navegador. Si el usuario quiere guardarlas, `/api/media` tendría que aceptar audio (`audio/webm`).

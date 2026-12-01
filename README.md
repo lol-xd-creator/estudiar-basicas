@@ -1,64 +1,81 @@
-# Estudiar matemática
+# Estudiar desarrollo
 
-Árbol de notas para estudiar análisis matemático y cálculo. Las notas son Markdown con fórmulas en LaTeX (MathJax), hechas para que los desarrollos largos se lean mejor que en un apunte en PDF:
+Plataforma para estudiar un **curso de 6 meses de Python e IA** (arrancó en **diciembre de 2026**). Organiza el material de estudio, los desafíos, los exámenes y las entrevistas habladas. También los proyectos de Python, de IA y de los dos, documentados como trabajo. El **▦ Panel** (`#/panel`, `Ctrl+Shift+P`) es el panel de control de todo eso: muestra el avance por mes, los proyectos por estado, las próximas entregas y las notas.
 
-- **Pasos alineados** (`::: pasos`): una igualdad por renglón, los `=` en columna y, al lado de cada paso, por qué se hace.
-- **Demostraciones** que se pueden seguir **paso a paso** (→ o espacio) o plegar, con teoremas numerados, hipótesis y tesis marcadas, y ∎ al final.
-- **Ecuaciones numeradas** (`\label`) y citas (`\eqref`): al pasar el mouse por "(1)" aparece la ecuación.
-- **Gráficos interactivos en R² y R³**, escritos como en el pizarrón: `y = 5 - x^2`, `x^2 <= y <= sqrt(x)`, `0 <= z <= 4 - x^2 - y^2, x^2 + y^2 <= 4`… Regiones, sólidos, cortes, prismas de Riemann. Se giran con el mouse.
-- **Imágenes**: pegarlas o arrastrarlas al editor.
-- Dos temas: **día** (papel, sin blanco) y **noche**.
-- **⤓** descarga todo el mapa como un solo HTML (con fórmulas, gráficos y los dos temas) que funciona sin internet.
+Es un **fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas)**, la app de matemática de la facultad, que sigue por su lado. Conserva todo lo de ella: fórmulas LaTeX, demostraciones paso a paso, gráficos 2D/3D, Python ejecutable en el navegador (Pyodide) y la descarga de todo el mapa en un HTML que anda sin internet.
 
-La nota **"Guía: cómo escribir matemática acá"** (viene de fábrica) muestra toda la sintaxis con ejemplos.
+> **Si sos un agente de IA** (Claude, Codex, Cursor…), leé primero [AGENTS.md](AGENTS.md): ahí están las reglas, la arquitectura, el estado y el próximo paso.
+
+## Qué tiene
+
+- **Ficha de cada nota.** Es un bloque `---` arriba de la nota con estos campos:
+  - `tipo`, `estado`, `mes`, `semana`, `nota`, `horas`, `entrega`, `stack`, `repo` y `demo`.
+  - `inicio`, en la ficha del curso: es lo que le dice al panel en qué mes estás.
+
+  La ficha alimenta el panel y los íconos del árbol. En el editor, **Ficha…** la inserta.
+- **Cajas del curso:**
+  - `::: desafio`, con `pista` y `solucion` desplegables.
+  - `::: entrevista`, con 🔊 lectura en voz alta, ⏱ cronómetro y 🎙 grabación local.
+  - `::: criterios`, para tildar.
+  - Para documentar proyectos: `::: objetivo`, `decision`, `entregable`, `aprendizaje` y `problema`.
+- **Exámenes:** con dos o más `::: pregunta` en la nota, abajo aparece el puntaje y la nota sobre 10.
+- **Código** coloreado en Python, bash, PowerShell, JS/TS, JSON, SQL, YAML, TOML/.env, Dockerfile, HTML y diff. Además, el bloque ```` ```arbol ```` dibuja la estructura de carpetas de un proyecto.
+- **Temas:** día, noche y **neón**, que es el de entrada.
+  - Colores de neón: fondo `#001619`, texto `#c7f8fe` y acento `#50e8f4`.
+  - Fuentes: Space Grotesk en los títulos, IBM Plex Sans en el texto y JetBrains Mono en el código.
+
+La nota **"Guía: el curso de Python e IA"** viene de fábrica y muestra todo esto con ejemplos. **"Guía: cómo escribir matemática acá"** muestra las fórmulas y los gráficos.
 
 ## Uso
 
-Requiere Node 24 o más nuevo. Sin dependencias para correr.
+Requiere Node 24 o más nuevo. No tiene dependencias para correr.
 
 ```bash
 npm start
 ```
 
-Abre en <http://localhost:8091> (o doble clic en `iniciar.cmd`). Los datos quedan en `data/` (`matematica.db` + `media/`).
+Abre en <http://localhost:8092>; también se puede abrir con doble clic en `iniciar.cmd`. Usa el puerto 8092 para convivir con estudiar-basicas, que usa el 8091. Los datos quedan en `data/` (`matematica.db` + `media/`) y no se versionan. Con la base vacía, se cargan solas las notas de `src/seed/`.
 
 | Comando | Para qué |
 |---|---|
 | `npm start` | Arrancar la app |
+| `npm test` | Pruebas (`node --test`; necesita `npm install` por markdown-it) |
 | `npm run backup` | Copia de los datos en `backups/` |
-| `npm run password` | Definir la contraseña (para abrirla desde otra máquina o en el VPS) |
-| `npm test` | Pruebas |
-| `npm install && npm run vendor` | Actualizar MathJax y markdown-it en `public/vendor/` (solo si hace falta) |
+| `npm run password` | Definir la contraseña (para abrirla desde otra máquina) |
+| `npm install && npm run vendor` | Copiar MathJax, markdown-it, Pyodide y las fuentes a `public/vendor/` (solo si hace falta) |
+| `node contenido/python/cargar.mjs` | Cargar el material de Python (con la app corriendo) |
 
-## Contenido
+## Estado
 
-`contenido/am2/notas/` tiene las notas de AM2 (Integrales dobles), transcriptas del apunte. `contenido/am2-resumen/notas/` es un resumen del mismo apunte para estudiarlo en una hora y media (plan de lecturas, ejemplos con la solución plegada y preguntas de repaso). Para cargarlas con la app corriendo:
-
-```bash
-node contenido/am2/cargar.mjs http://localhost:8091
-node contenido/am2-resumen/cargar.mjs http://localhost:8091
-```
-
-## En un VPS
-
-Ver [DEPLOY.md](DEPLOY.md). Puede convivir con estudiar-desarrollo en el mismo servidor.
+| | |
+|---|---|
+| ✅ Hecho | Fork, ficha de las notas, panel de control, cajas del curso, entrevistas habladas, puntaje de exámenes, colores para más lenguajes, tema neón con fuentes, guía y ejemplos de fábrica, pruebas (39) |
+| ⏭ **Próximo paso** | **Librerías de IA en el navegador**: numpy, pandas, matplotlib y scikit-learn en los bloques ```` ```python ````. Está pendiente; el detalle de cómo encararlo está en [AGENTS.md](AGENTS.md#próximo-paso-librerías-de-ia-en-el-navegador). |
+| 🕓 Después | Adaptar `deploy/` y `DEPLOY.md` (hoy son los de estudiar-basicas). Cargar el contenido real del curso, mes por mes. |
 
 ## Estructura
 
+Lo propio del fork está en **negrita**.
+
 | Archivo | Qué hace |
 |---|---|
-| `server.js` | Servidor HTTP: archivos, API JSON, imágenes, login y cabeceras de seguridad |
-| `src/db.js` | Árbol de notas en SQLite (`node:sqlite`) |
+| `server.js` | Servidor HTTP: archivos, API JSON (incluye **`GET /api/panel`**), imágenes, login y cabeceras de seguridad |
+| `src/db.js` | Árbol de notas en SQLite (`node:sqlite`); **`tree()` trae tipo y estado, `panel()` junta las fichas** |
 | `src/auth.js` | Login de un solo usuario (scrypt + cookie firmada + límite de intentos) |
-| `src/seed/` | Notas iniciales de una base vacía (la guía) |
-| `public/js/render.js` | Markdown: fórmulas, pasos, cajas, números de ecuación, citas |
-| `public/js/mathjax-config.js` | Configuración de MathJax y atajos de LaTeX (`\R`, `\sen`, `\dx`, `\eval`, `\hl`…) |
-| `public/js/math.js` | Dibuja las fórmulas (marcadores → MathJax) con caché; copiar como LaTeX |
-| `public/js/enhance.js` | Paso a paso, plegar demostraciones y popups de citas |
-| `public/js/mathexpr.js` | Expresiones de los gráficos ("como en el pizarrón"), sin `eval` |
-| `public/js/plotspec.js` | Lenguaje de los gráficos: deduce el tipo de cada renglón |
-| `public/js/plot2d.js`, `plot3d.js` | Dibujo en el plano y en el espacio (canvas, colores del tema) |
-| `public/js/plots.js` | Monta los gráficos y los reutiliza al editar |
-| `public/js/export.js`, `bundle.js` | Descarga del mapa completo en un HTML |
-| `public/math.css`, `themes.css` | Estilos de lo matemático y los dos temas |
-| `deploy/` | Instalación y mantenimiento en el VPS |
+| `src/seed/` | Notas de una base vacía: **guía del curso**, guía de matemática y **ejemplos** |
+| **`public/js/meta.js`** | **La ficha `---`: lectura y normalización (corre en Node y en el navegador)** |
+| **`public/js/panel.js`** | **El panel de control** |
+| **`public/js/codehighlight.js`** | **Colores para los lenguajes que no son Python y el bloque ```arbol** |
+| `public/js/render.js` | Markdown: fórmulas, pasos, cajas (**+ las del curso**), **ficha**, bloques de código |
+| `public/js/enhance.js` | Paso a paso, plegables, preguntas, **puntaje, entrevistas y criterios** |
+| `public/js/pyrun.js`, `py-worker.js`, `pyhighlight.js` | Python: ejecutar en un worker con Pyodide, editar y colorear |
+| `public/js/md-format.js` | Barra del editor y plantillas de bloques (**+ las del curso y la ficha**) |
+| `public/js/app.js`, `tree.js` | Arranque, ruteo (`#/n/<id>`, **`#/panel`**), árbol (**ícono de tipo y punto de estado**) |
+| `public/js/plot*.js`, `mathexpr.js`, `circuit*.js`, `field.js` | Gráficos 2D/3D, circuitos y campos (heredados) |
+| `public/js/export.js`, `bundle.js` | Descarga del mapa completo en un HTML (**incluye el tema neón con sus fuentes**) |
+| `public/styles.css`, `math.css`, `themes.css` | Estilos base, de lo matemático y los temas día y noche |
+| **`public/desarrollo.css`** | **Tema neón, fuentes, ficha, cajas nuevas, panel** |
+| `public/vendor/` | MathJax, markdown-it, Pyodide y **`fonts/`**, copiados con `npm run vendor` |
+| `contenido/` | Material cargable por script (`rama.mjs`); hoy, `python/` |
+| `test/` | Pruebas (**`desarrollo.test.js`**: ficha, panel y resaltado) |
+| `deploy/` | Instalación en un VPS (todavía la de estudiar-basicas) |
