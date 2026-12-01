@@ -5,7 +5,7 @@
 //   cargarRama(new URL("./notas/", import.meta.url), { padre: "AM2" })
 import { readdirSync, readFileSync } from "node:fs";
 
-const BASE = process.argv[2] || "http://localhost:8091";
+const BASE = process.argv[2] || "http://localhost:8092";
 const api = async (method, path, body) => {
   const r = await fetch(BASE + "/api" + path, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body && JSON.stringify(body) });
   if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${await r.text()}`);
