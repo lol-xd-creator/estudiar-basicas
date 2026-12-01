@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import { parseMeta, countBlocks } from "../public/js/meta.js";
 
 export function openDB(file) {
   if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true });
@@ -33,12 +34,30 @@ class Notes {
     this.db = db;
   }
 
-  // tree devuelve todas las notas sin contenido, ordenadas para armar el árbol.
+  // tree devuelve todas las notas sin contenido, ordenadas para armar el
+  // árbol, con el tipo y el estado de su ficha (para el ícono del árbol).
   tree() {
     return this.db
-      .prepare("SELECT id, parent_id, title, position, updated_at FROM notes ORDER BY position, created_at")
+      .prepare("SELECT id, parent_id, title, position, updated_at, content FROM notes ORDER BY position, created_at")
       .all()
-      .map((r) => ({ ...r }));
+      .map(({ content, ...r }) => {
+        const { meta } = parseMeta(content);
+        return { ...r, tipo: meta?.tipo ?? null, estado: meta?.estado ?? null };
+      });
+  }
+
+  // panel devuelve cada nota que tiene ficha, con sus datos y lo que
+  // contiene (preguntas, desafíos, entrevistas), para el panel del curso.
+  panel() {
+    return this.db
+      .prepare("SELECT id, parent_id, title, content, updated_at FROM notes ORDER BY position, created_at")
+      .all()
+      .flatMap(({ content, ...r }) => {
+        const { meta, body } = parseMeta(content);
+        const blocks = countBlocks(body);
+        if (!meta && !blocks.preguntas && !blocks.desafios && !blocks.entrevistas) return [];
+        return [{ ...r, meta: meta ?? {}, ...blocks }];
+      });
   }
 
   get(id) {

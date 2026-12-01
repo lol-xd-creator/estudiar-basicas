@@ -27,7 +27,7 @@ test("los gráficos de la guía y del contenido no tienen errores", () => {
       n++;
     }
   }
-  assert.ok(n >= 10, `se encontraron ${n} gráficos`);
+  assert.ok(n >= 5, `se encontraron ${n} gráficos`); // la guía (el contenido de la facultad quedó en estudiar-basicas)
 });
 
 test("texto con paréntesis dentro de las comillas", () => {

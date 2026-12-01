@@ -19,6 +19,7 @@ async function call(method, path, body) {
 
 export const api = {
   tree: () => call("GET", "/tree"),
+  panel: () => call("GET", "/panel"),
   get: (id) => call("GET", `/notes/${id}`),
   create: (parent_id, title, content = "") => call("POST", "/notes", { parent_id, title, content }),
   update: (id, fields) => call("PUT", `/notes/${id}`, fields),

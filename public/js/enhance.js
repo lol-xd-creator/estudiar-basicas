@@ -13,6 +13,9 @@ export function enhance(root) {
   }
   for (const q of root.querySelectorAll(".box.question")) setupQuestion(q);
   for (const fig of root.querySelectorAll("figure.code")) setupCopy(fig);
+  setupScore(root);
+  for (const box of root.querySelectorAll(".box.interview")) setupInterview(box);
+  for (const box of root.querySelectorAll(".box.criteria")) setupChecklist(box);
 }
 
 // ---------- preguntas de opción múltiple ----------
@@ -85,6 +88,8 @@ function setupQuestion(box) {
     check.hidden = true;
     retry.hidden = false;
     for (const d of details) d.open = true;
+    box.dataset.ok = ok ? "1" : "0";
+    box.dispatchEvent(new CustomEvent("q-change", { bubbles: true }));
   };
   const choose = (li) => {
     if (box.classList.contains("is-answered")) return;
@@ -117,7 +122,186 @@ function setupQuestion(box) {
     check.hidden = !multi;
     retry.hidden = true;
     for (const d of details) d.open = false;
+    delete box.dataset.ok;
+    box.dispatchEvent(new CustomEvent("q-change", { bubbles: true }));
   });
+}
+
+// ---------- puntaje de un examen ----------
+
+// Con dos o más preguntas en la nota, al final aparece el puntaje: cuántas
+// respondiste, cuántas bien y la nota sobre 10.
+function setupScore(root) {
+  const qs = [...root.querySelectorAll(".box.question")].filter((q) => q.dataset.ready);
+  root.querySelector(":scope > .quiz-score")?.remove();
+  if (qs.length < 2) return;
+  const bar = document.createElement("div");
+  bar.className = "quiz-score";
+  bar.setAttribute("aria-live", "polite");
+  const update = () => {
+    const done = qs.filter((q) => q.dataset.ok !== undefined);
+    const ok = done.filter((q) => q.dataset.ok === "1").length;
+    const pct = qs.length ? ok / qs.length : 0;
+    bar.innerHTML =
+      `<span class="qs-label">Puntaje</span>` +
+      `<span class="qs-track"><span class="qs-fill" style="width:${(pct * 100).toFixed(1)}%"></span></span>` +
+      `<span class="qs-num"><b>${ok}</b> / ${qs.length} bien · ${done.length} respondidas</span>` +
+      (done.length === qs.length ? `<span class="qs-grade">Nota: <b>${(pct * 10).toFixed(1).replace(".0", "")}</b></span>` : "");
+  };
+  update();
+  root.addEventListener("q-change", update);
+  root.append(bar);
+}
+
+// ---------- entrevistas habladas ----------
+
+// ::: entrevista ¿Pregunta?   → botones para escuchar la pregunta en voz
+// alta, un cronómetro (marca cuando pasás el tiempo, 2 min por defecto o
+// "⏱ 3 min" en el título) y grabar la respuesta para escucharla después
+// (queda solo en el navegador; se puede descargar).
+function setupInterview(box) {
+  if (box.dataset.ready) return;
+  box.dataset.ready = "1";
+  const head = box.querySelector(":scope > .box-title");
+  const nameEl = head?.querySelector(".box-name");
+  let question = (nameEl?.textContent ?? "").replace(/^\.\s*/, "").trim();
+  let limit = 120;
+  const lm = question.match(/⏱\s*(\d+(?:[.,]\d+)?)\s*(min|s)\b/i);
+  if (lm) {
+    limit = Number(lm[1].replace(",", ".")) * (lm[2].toLowerCase() === "min" ? 60 : 1);
+    question = question.replace(lm[0], "").trim();
+    if (nameEl) nameEl.textContent = nameEl.textContent.replace(lm[0], "").trimEnd();
+  }
+  if (!question) question = box.querySelector(":scope > .box-body > p")?.textContent ?? "";
+  const bar = document.createElement("div");
+  bar.className = "iv-bar";
+  const speak = button("🔊 Escuchar", "Leer la pregunta en voz alta");
+  const clock = button("⏱ Responder", "Arrancar el cronómetro");
+  const time = document.createElement("span");
+  time.className = "iv-time";
+  const rec = button("🎙 Grabar", "Grabar tu respuesta (queda solo en este navegador)");
+  bar.append(speak, clock, time, rec);
+  box.querySelector(":scope > .box-body").prepend(bar);
+
+  speak.hidden = !("speechSynthesis" in window);
+  speak.addEventListener("click", () => {
+    const s = window.speechSynthesis;
+    if (s.speaking) return s.cancel();
+    const u = new SpeechSynthesisUtterance(question);
+    const voices = s.getVoices();
+    u.voice = voices.find((v) => /^es-(AR|419|MX|US)/i.test(v.lang)) || voices.find((v) => /^es/i.test(v.lang)) || null;
+    u.lang = u.voice?.lang || "es-AR";
+    s.speak(u);
+  });
+
+  let start = 0;
+  let timer = 0;
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const tick = () => {
+    const s = (Date.now() - start) / 1000;
+    time.textContent = `${fmt(s)} / ${fmt(limit)}`;
+    time.classList.toggle("is-over", s > limit);
+  };
+  clock.addEventListener("click", () => {
+    if (timer) {
+      clearInterval(timer);
+      timer = 0;
+      clock.textContent = "⏱ De nuevo";
+      return;
+    }
+    start = Date.now();
+    tick();
+    timer = setInterval(tick, 250);
+    clock.textContent = "■ Terminé";
+  });
+
+  let recorder = null;
+  rec.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+  rec.addEventListener("click", async () => {
+    if (recorder) return recorder.stop();
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      rec.textContent = "🎙 Sin micrófono";
+      return;
+    }
+    const chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => chunks.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      recorder = null;
+      rec.textContent = "🎙 Grabar otra";
+      rec.classList.remove("is-rec");
+      const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
+      const url = URL.createObjectURL(blob);
+      box.querySelector(":scope > .box-body > .iv-take")?.remove();
+      const take = document.createElement("div");
+      take.className = "iv-take";
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.src = url;
+      const dl = document.createElement("a");
+      dl.href = url;
+      dl.download = "respuesta-entrevista.webm";
+      dl.textContent = "Descargar";
+      take.append(audio, dl);
+      bar.after(take);
+    };
+    recorder.start();
+    rec.textContent = "■ Parar";
+    rec.classList.add("is-rec");
+    if (!timer) clock.click();
+  });
+}
+
+// ---------- criterios (lista para tildar) ----------
+
+// En ::: criterios, los ítems "- [ ] …" se vuelven casillas. Lo tildado se
+// recuerda en el navegador (por nota y por texto del ítem).
+function setupChecklist(box) {
+  if (box.dataset.ready) return;
+  box.dataset.ready = "1";
+  const items = [...box.querySelectorAll(":scope > .box-body li")];
+  const key = "desarrollo.check." + location.hash;
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(key) || "{}");
+  } catch {}
+  const progress = document.createElement("span");
+  progress.className = "ck-progress";
+  const boxes = [];
+  const update = () => {
+    const n = boxes.filter((c) => c.checked).length;
+    progress.textContent = boxes.length ? `${n}/${boxes.length}` : "";
+  };
+  for (const li of items) {
+    const walker = document.createTreeWalker(li, NodeFilter.SHOW_TEXT);
+    let first = walker.nextNode();
+    while (first && !first.textContent.trim()) first = walker.nextNode();
+    const m = first?.textContent.match(MARK);
+    if (!m) continue;
+    first.textContent = first.textContent.slice(m[0].length);
+    const id = li.textContent.trim().slice(0, 80);
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = id in saved ? saved[id] : m[1] !== " ";
+    cb.addEventListener("change", () => {
+      saved[id] = cb.checked;
+      try {
+        localStorage.setItem(key, JSON.stringify(saved));
+      } catch {}
+      li.classList.toggle("is-done", cb.checked);
+      update();
+    });
+    li.classList.add("ck-item");
+    li.classList.toggle("is-done", cb.checked);
+    li.prepend(cb);
+    boxes.push(cb);
+  }
+  box.querySelector(":scope > .box-title")?.append(progress);
+  update();
 }
 
 // ---------- copiar código ----------

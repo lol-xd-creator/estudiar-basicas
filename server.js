@@ -5,7 +5,7 @@
 // Configuración por variables de entorno (o un archivo .env, ver .env.example):
 //   HOST               dónde escucha: 127.0.0.1 (solo esta PC, por defecto),
 //                      0.0.0.0 (toda la red)
-//   PORT               puerto (8091)
+//   PORT               puerto (8092)
 //   DATA_DIR           carpeta de datos (./data)
 //   APP_PASSWORD_HASH  hash de la contraseña (`npm run password`). Obligatorio
 //                      si HOST no es local o si REQUIRE_AUTH=1.
@@ -25,7 +25,7 @@ import { createAuth } from "./src/auth.js";
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC = join(ROOT, "public");
 const HOST = process.env.HOST || "127.0.0.1";
-const PORT = Number(process.env.PORT) || 8091;
+const PORT = Number(process.env.PORT) || 8092;
 const DATA = resolve(ROOT, process.env.DATA_DIR || "data");
 const MEDIA = join(DATA, "media"); // imágenes de las notas, servidas en /media/
 const LOCAL_ONLY = ["127.0.0.1", "localhost", "::1"].includes(HOST);
@@ -71,7 +71,7 @@ const TYPES = {
 const SECURITY_HEADERS = {
   "Content-Security-Policy":
     "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; " +
-    "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "no-referrer",
@@ -123,6 +123,7 @@ async function readJSON(req) {
 // Rutas de la API: [método, patrón, handler(params, body, url, req)].
 const routes = [
   ["GET", /^\/api\/tree$/, () => notes.tree()],
+  ["GET", /^\/api\/panel$/, () => notes.panel()],
   ["GET", /^\/api\/search$/, (_, __, url) => notes.search(url.searchParams.get("q"))],
   ["POST", /^\/api\/notes$/, (_, body) => notes.create(body)],
   ["GET", /^\/api\/notes\/([\w-]+)$/, ([id]) => notes.get(id)],

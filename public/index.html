@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Estudiar matemática</title>
+  <title>Estudiar desarrollo</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230d110d'/%3E%3Cpath d='M10.6 3.2c-.9-.6-2 .1-2.2 1.3L7.3 11.6c-.2 1.2-1.3 1.9-2.2 1.3' fill='none' stroke='%2334c76a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <script src="js/theme-boot.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="math.css">
   <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="desarrollo.css">
   <script src="vendor/markdown-it.min.js"></script>
   <script src="js/mathjax-config.js"></script>
   <script src="vendor/mathjax/tex-chtml-nofont.js" defer></script>
@@ -18,10 +19,11 @@
   <div class="app" id="app">
     <aside class="side" aria-label="Notas">
       <header class="side-head">
-        <span class="brand"><span class="brand-mark">∫</span> Estudiar matemática</span>
+        <span class="brand"><span class="brand-mark">&lt;/&gt;</span> Estudiar desarrollo</span>
         <div class="theme-toggle" role="group" aria-label="Tema">
           <button type="button" data-theme-set="dia" title="Día: papel y tinta" aria-pressed="false">☀</button>
           <button type="button" data-theme-set="noche" title="Noche: oscuro y cálido" aria-pressed="false">☾</button>
+          <button type="button" data-theme-set="neon" title="Neón: cian sobre petróleo" aria-pressed="false">◆</button>
         </div>
         <button type="button" class="btn-icon" id="side-hide" title="Esconder el mapa (Ctrl+B)" aria-label="Esconder el mapa">«</button>
       </header>
@@ -30,6 +32,7 @@
       </div>
       <div class="side-tools">
         <button type="button" class="btn-ghost" id="new-root" title="Nueva nota en la raíz">+ Nota</button>
+        <a class="btn-ghost panel-link" id="panel-link" href="#/panel" title="Panel de control del curso (Ctrl+Shift+P)">▦ Panel</a>
         <span class="spacer"></span>
         <button type="button" class="btn-icon" id="download-map" title="Descargar todo el mapa (HTML con los dos temas)">⤓</button>
         <button type="button" class="btn-icon" id="expand-all" title="Desplegar todo">⊞</button>
@@ -46,6 +49,8 @@
       <div class="placeholder" id="placeholder">
         <p>Elegí una nota del árbol o creá una nueva.</p>
       </div>
+
+      <section class="panel" id="panel" hidden aria-label="Panel de control"></section>
 
       <section class="note" id="note" hidden>
         <header class="note-head">
@@ -111,7 +116,28 @@
               <option value="observacion">Observación</option>
               <option value="claves">Claves</option>
               <option value="ojo">Ojo</option>
-              <option value="aclaracion">Aclaración fuera del apunte</option>
+              <option value="aclaracion">Aclaración</option>
+              <optgroup label="Curso">
+                <option value="desafio">Desafío</option>
+                <option value="pista">Pista (desplegable)</option>
+                <option value="pregunta">Pregunta de opción múltiple</option>
+                <option value="entrevista">Entrevista hablada</option>
+                <option value="criterios">Criterios (para tildar)</option>
+                <option value="objetivo">Objetivo</option>
+                <option value="decision">Decisión técnica</option>
+                <option value="entregable">Entregable</option>
+                <option value="aprendizaje">Lo que aprendí</option>
+                <option value="problema">Problema / bug</option>
+              </optgroup>
+            </select>
+            <select id="ficha-select" title="Poner la ficha de la nota (tipo, estado, mes) para el panel" aria-label="Ficha de la nota">
+              <option value="">Ficha…</option>
+              <option value="modulo">Módulo</option>
+              <option value="material">Material de estudio</option>
+              <option value="desafio">Desafío</option>
+              <option value="examen">Examen</option>
+              <option value="entrevista">Entrevista</option>
+              <option value="proyecto">Proyecto</option>
             </select>
             <select id="symbol-select" title="Insertar un símbolo o estructura" aria-label="Insertar un símbolo">
               <option value="">Símbolo…</option>

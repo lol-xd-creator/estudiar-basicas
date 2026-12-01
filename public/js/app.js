@@ -8,13 +8,14 @@ import { typesetMath, mathHTML, mathError } from "./math.js";
 import { enhance } from "./enhance.js";
 import { mountPlots } from "./plots.js";
 import { mountPython } from "./pyrun.js";
-import { applyFormat, continueList, indent, insertSymbol, mathAt } from "./md-format.js";
+import { applyFormat, continueList, indent, insertSymbol, insertFicha, mathAt } from "./md-format.js";
+import { renderPanel } from "./panel.js";
 import { downloadMap } from "./export.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
   app: $("app"), tree: $("tree"), results: $("results"), search: $("search"),
-  placeholder: $("placeholder"), note: $("note"), crumbs: $("crumbs"), status: $("status"),
+  placeholder: $("placeholder"), note: $("note"), panel: $("panel"), crumbs: $("crumbs"), status: $("status"),
   view: $("view"), viewTitle: $("view-title"), viewBody: $("view-body"), children: $("children"), toc: $("toc"), back: $("back-trail"),
   edit: $("edit"), titleInput: $("title-input"), editor: $("editor"), preview: $("preview"), panes: $("edit-panes"),
   moreBtn: $("more-btn"), moreMenu: $("more-menu"), splitter: $("splitter"),
@@ -89,14 +90,17 @@ async function open(id, nav = null) {
 function showEmpty() {
   state.note = null;
   els.note.hidden = true;
+  els.panel.hidden = true;
   els.placeholder.hidden = false;
-  document.title = "Estudiar matemática";
+  document.title = "Estudiar desarrollo";
 }
 
 function showNote(note, { keepScroll = false } = {}) {
   els.placeholder.hidden = true;
+  els.panel.hidden = true;
+  $("panel-link").removeAttribute("aria-current");
   els.note.hidden = false;
-  document.title = `${note.title} · Estudiar matemática`;
+  document.title = `${note.title} · Estudiar desarrollo`;
   renderCrumbs(note.id);
   if (state.mode === "view") renderView(note, keepScroll);
   else {
@@ -341,7 +345,7 @@ async function flush() {
     if (titleChanged) {
       await reloadTree();
       renderCrumbs(state.note.id);
-      document.title = `${title} · Estudiar matemática`;
+      document.title = `${title} · Estudiar desarrollo`;
     }
   } catch (e) {
     state.dirty = true;
@@ -521,6 +525,10 @@ for (const b of document.querySelectorAll("[data-fmt]")) {
 }
 $("box-select").addEventListener("change", (e) => {
   if (e.target.value) applyFormat(els.editor, e.target.value);
+  e.target.value = "";
+});
+$("ficha-select").addEventListener("change", (e) => {
+  if (e.target.value) insertFicha(els.editor, e.target.value);
   e.target.value = "";
 });
 $("symbol-select").addEventListener("change", (e) => {
@@ -795,7 +803,29 @@ $("logout").addEventListener("click", async () => {
 
 // ---------- arranque ----------
 
+// ---------- panel de control ----------
+
+async function showPanel() {
+  await flush();
+  state.note = null;
+  tree.select(null);
+  els.note.hidden = true;
+  els.placeholder.hidden = true;
+  els.panel.hidden = false;
+  $("panel-link").setAttribute("aria-current", "page");
+  document.title = "Panel · Estudiar desarrollo";
+  const [items, list] = await Promise.all([api.panel(), api.tree()]);
+  renderPanel(els.panel, items, list);
+}
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "p") {
+    e.preventDefault();
+    location.hash = "#/panel";
+  }
+});
+
 function route() {
+  if (location.hash === "#/panel") return showPanel();
   const m = location.hash.match(/^#\/n\/([\w-]+)/);
   if (m) open(m[1], takeNav(m[1]));
   else if (!location.hash) showEmpty();
@@ -804,10 +834,6 @@ window.addEventListener("hashchange", route);
 
 (async () => {
   await reloadTree();
-  if (location.hash.startsWith("#/n/")) route();
-  else {
-    const first = tree.children(null)[0];
-    if (first) go(first.id);
-    else showEmpty();
-  }
+  if (location.hash.startsWith("#/n/") || location.hash === "#/panel") route();
+  else location.hash = "#/panel"; // se arranca en el panel
 })();

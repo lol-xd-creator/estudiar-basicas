@@ -83,6 +83,16 @@ const BLOCKS = {
   ojo: "::: ojo\n¦…¦\n:::\n",
   aclaracion: "::: aclaracion\n¦…¦\n:::\n",
   pasos: "::: pasos\n¦A¦ = B   // por qué\n  = C   // por qué\n:::\n",
+  desafio: "::: desafio ¦Nombre del desafío¦\nEnunciado: qué hay que lograr.\n\n```python\ndef solucion():\n    ...\n```\n\n::: pista\nUna ayuda sin dar la respuesta.\n:::\n\n::: solucion\n…\n:::\n:::\n",
+  pista: "::: pista\n¦Una ayuda sin dar la respuesta.¦\n:::\n",
+  pregunta: "::: pregunta ¦¿Pregunta?¦\n- [ ] Opción incorrecta\n- [x] Opción correcta\n- [ ] Otra incorrecta\n\n::: solucion\nPor qué es esa.\n:::\n:::\n",
+  entrevista: "::: entrevista ¦¿Pregunta de la entrevista?¦ ⏱ 2 min\n::: respuesta\nRespuesta modelo, como la dirías en voz alta.\n:::\n\n::: criterios\n- [ ] Define el concepto con tus palabras\n- [ ] Da un ejemplo concreto\n- [ ] Menciona un caso donde no conviene\n:::\n:::\n",
+  criterios: "::: criterios\n- [ ] ¦Criterio¦\n- [ ] Otro criterio\n:::\n",
+  objetivo: "::: objetivo\n¦Qué tiene que poder hacer el proyecto o qué tenés que aprender.¦\n:::\n",
+  decision: "::: decision ¦Qué se decidió¦\n**Contexto:** …\n\n**Opciones:** …\n\n**Elegí:** … porque …\n\n**Consecuencias:** …\n:::\n",
+  entregable: "::: entregable\n- ¦Repo con README¦\n- Demo / capturas\n:::\n",
+  aprendizaje: "::: aprendizaje\n¦Qué aprendiste y qué harías distinto.¦\n:::\n",
+  problema: "::: problema ¦Qué falló¦\n**Síntoma:** …\n\n**Causa:** …\n\n**Arreglo:** …\n:::\n",
   plot2d:
     "```grafico\ntitulo: ¦Región $D$¦\ny = 5 - x^2\ny = -1 - x\n-1 - x <= y <= 5 - x^2 ; \"$D$\"\n```\n",
   plot3d:
@@ -133,6 +143,31 @@ export function applyFormat(ta, action) {
         return template(ta, action);
       }
   }
+}
+
+// ---------- ficha de la nota ----------
+
+const FICHAS = {
+  modulo: "tipo: modulo\nmes: 1\nestado: pendiente",
+  material: "tipo: material\nmes: 1\nsemana: 1\nestado: pendiente\nhoras: ",
+  desafio: "tipo: desafio\nmes: 1\nsemana: 1\nestado: pendiente\nhoras: ",
+  examen: "tipo: examen\nmes: 1\nestado: pendiente\nnota: \nentrega: ",
+  entrevista: "tipo: entrevista\nmes: 1\nestado: pendiente\nnota: ",
+  proyecto: "tipo: proyecto\nmes: 1\nestado: pendiente\nentrega: \nhoras: \nstack: Python\nrepo: https://github.com/\ndemo: ",
+};
+
+// insertFicha pone la ficha (--- … ---) al principio de la nota; si ya
+// había una, le cambia el tipo y deja el resto como estaba.
+export function insertFicha(ta, tipo) {
+  const value = ta.value;
+  const m = value.match(/^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(\r?\n|$)/);
+  if (m) {
+    const body = /^tipo\s*:/im.test(m[1]) ? m[1].replace(/^tipo\s*:.*$/im, `tipo: ${tipo}`) : `tipo: ${tipo}\n${m[1]}`;
+    const text = `---\n${body}\n---\n`;
+    return replaceRange(ta, 0, m[0].length, text, text.length, text.length);
+  }
+  const text = `---\n${FICHAS[tipo]}\n---\n\n`;
+  replaceRange(ta, 0, 0, text, 4, 4 + `tipo: ${tipo}`.length);
 }
 
 // insertSymbol escribe un comando de LaTeX; fuera de una fórmula lo envuelve

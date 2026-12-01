@@ -160,7 +160,12 @@ export async function downloadMap(onProgress = () => {}) {
 
   onProgress("Estilos y fuentes…");
   const text = (u) => fetch(u).then((r) => r.text());
-  const css = [await mathCSS(), ...(await Promise.all(["styles.css", "math.css", "themes.css"].map(text)))].join("\n");
+  // desarrollo.css trae las fuentes del tema neón: se embeben como datos.
+  let devCSS = await text("desarrollo.css");
+  for (const u of [...new Set([...devCSS.matchAll(/url\("(vendor\/fonts\/[^"]+\.woff2)"\)/g)].map((m) => m[1]))]) {
+    devCSS = devCSS.split(u).join(await toDataURL(u));
+  }
+  const css = [await mathCSS(), ...(await Promise.all(["styles.css", "math.css", "themes.css"].map(text))), devCSS].join("\n");
   onProgress("Gráficos…");
   const modules = await bundleModules((f) => text("js/" + f));
   const theme = document.documentElement.dataset.theme || "noche";
@@ -171,8 +176,8 @@ export async function downloadMap(onProgress = () => {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Estudiar matemática · mapa completo</title>
-<script>try{var t=localStorage.getItem("matematica.export.theme");if(t==="noche"||t==="dia")document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>Estudiar desarrollo · mapa completo</title>
+<script>try{var t=localStorage.getItem("matematica.export.theme");if(t==="noche"||t==="dia"||t==="neon")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>${css}
 ${EXTRA_CSS}</style>
 </head>
@@ -180,10 +185,11 @@ ${EXTRA_CSS}</style>
 <div class="app" id="app">
   <aside class="side" aria-label="Mapa">
     <header class="side-head">
-      <span class="brand"><span class="brand-mark">∫</span> Estudiar matemática</span>
+      <span class="brand"><span class="brand-mark">&lt;/&gt;</span> Estudiar desarrollo</span>
       <div class="theme-toggle" role="group" aria-label="Tema">
         <button type="button" data-theme-set="dia" title="Día">☀</button>
         <button type="button" data-theme-set="noche" title="Noche">☾</button>
+        <button type="button" data-theme-set="neon" title="Neón">◆</button>
       </div>
       <button type="button" class="btn-icon" id="side-hide" title="Esconder el mapa">«</button>
     </header>
@@ -217,7 +223,7 @@ ${EXTRA_CSS}</style>
   const blob = new Blob([html], { type: "text/html" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "estudiar-matematica.html";
+  a.download = "estudiar-desarrollo.html";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   onProgress("");
@@ -293,7 +299,7 @@ function RUNTIME(first) {
       if (li.dataset.id !== id) setOpen(li, true);
     }
     $("#view").scrollTop = 0;
-    document.title = sec.querySelector(".doc-title").textContent + " · Estudiar matemática";
+    document.title = sec.querySelector(".doc-title").textContent + " · Estudiar desarrollo";
     if (window.__mountPlots) window.__mountPlots(sec);
   }
   window.addEventListener("hashchange", show);

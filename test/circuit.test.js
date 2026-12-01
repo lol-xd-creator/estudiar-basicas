@@ -106,18 +106,6 @@ test("los circuitos de la guía y del contenido se leen sin errores", async () =
       assert.deepEqual(parseCircuit(m[1]).errors, [], `${f}: ${m[1].slice(0, 40)}`);
     }
   }
-  assert.ok(count >= 10);
+  assert.ok(count >= 1); // la guía (los circuitos de Física II quedaron en estudiar-basicas)
 });
 
-test("9.26: con los valores, Kirchhoff da 2,92 A, 1,71 A y 1,2 A", async () => {
-  const { readFileSync } = await import("node:fs");
-  const text = readFileSync("contenido/fisica2/notas/07-ejercicios-925-928.md", "utf8").replace(/\r\n/g, "\n");
-  const src = text.match(/```circuito\n([\s\S]*?)\n```/)[1];
-  const spec = parseCircuit(src);
-  const segs = segments(spec);
-  const I = solveCircuit(spec, segs);
-  const val = (v) => Math.abs(I.get(segs.find((s) => s.item.kind === "R" && s.item.value === v)));
-  assert.ok(Math.abs(val(4) - 2.921) < 1e-3);
-  assert.ok(Math.abs(val(7) - 1.718) < 1e-3);
-  assert.ok(Math.abs(val(10) - 1.203) < 1e-3);
-});

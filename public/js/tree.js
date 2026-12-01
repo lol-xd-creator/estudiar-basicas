@@ -9,6 +9,10 @@
 //
 // Lo desplegado se recuerda en el navegador.
 
+import { TIPOS } from "./meta.js";
+
+const escAttr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
 const OPEN_KEY = "matematica.treeOpen";
 
 export class Tree {
@@ -117,8 +121,14 @@ export class Tree {
       row.innerHTML = `
         <span class="twisty${hasKids ? "" : " is-leaf"}" aria-hidden="true">${hasKids ? (isOpen ? "▾" : "▸") : ""}</span>
         <span class="icon" aria-hidden="true">${hasKids ? (isOpen ? ICON_OPEN : ICON_FOLDER) : ICON_DOC}</span>
-        <span class="label"></span>
+        <span class="label"></span>${n.estado ? `<span class="st-dot" data-estado="${escAttr(n.estado)}" title="${escAttr(n.estado)}"></span>` : ""}
         <button type="button" class="add" title="Nueva subnota" tabindex="-1">+</button>`;
+      if (TIPOS[n.tipo]) {
+        const ic = row.querySelector(".icon");
+        ic.textContent = TIPOS[n.tipo].icono;
+        ic.classList.add("tipo-icon");
+        ic.title = TIPOS[n.tipo].nombre;
+      }
       row.querySelector(".label").textContent = n.title;
       li.append(row);
       if (isOpen) li.append(this.list(n.id, depth + 1));

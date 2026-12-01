@@ -3,9 +3,6 @@
 (function () {
   var t = null;
   try { t = localStorage.getItem("matematica.theme"); } catch (e) {}
-  if (t !== "noche" && t !== "dia") {
-    var h = new Date().getHours();
-    t = h >= 7 && h < 19 ? "dia" : "noche";
-  }
+  if (t !== "noche" && t !== "dia" && t !== "neon") t = "neon"; // de entrada, el tema neón
   document.documentElement.dataset.theme = t;
 })();

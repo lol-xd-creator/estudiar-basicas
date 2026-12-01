@@ -29,6 +29,8 @@
 // llamar a typesetMath (math.js) para dibujar las fórmulas.
 import { mathHTML } from "./math.js";
 import { highlightPython, highlightRepl, plainLines } from "./pyhighlight.js";
+import { highlightCode, highlightTree, langInfo, TREE } from "./codehighlight.js";
+import { parseMeta, TIPOS, ESTADOS } from "./meta.js";
 
 const md = window.markdownit({ html: false, linkify: true, breaks: true, typographer: false });
 
@@ -196,6 +198,16 @@ const BOXES = {
   ppt: ["ppt", "En las PPT", false],
   libro: ["details", "Ampliación del libro (no está en las PPT)", false],
   pasos: ["pasos", "", false],
+  // Curso de Python e IA
+  desafio: ["challenge", "Desafío", true], reto: ["challenge", "Desafío", true],
+  pista: ["details", "Pista", false],
+  entrevista: ["interview", "Entrevista", true],
+  criterios: ["criteria", "Criterios", false], checklist: ["criteria", "Checklist", false], rubrica: ["criteria", "Rúbrica", false],
+  objetivo: ["goal", "Objetivo", false], objetivos: ["goal", "Objetivos", false],
+  decision: ["decision", "Decisión técnica", true],
+  entregable: ["deliverable", "Entregable", false], entregables: ["deliverable", "Entregables", false],
+  aprendizaje: ["learned", "Lo que aprendí", false], aprendizajes: ["learned", "Lo que aprendí", false],
+  problema: ["warning", "Problema", false], bug: ["warning", "Bug", false],
 };
 const THM_LIKE = new Set(["thm", "def", "prop"]);
 const normKind = (w) => w.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -447,7 +459,25 @@ md.renderer.rules.fence = (tokens, idx, _o, env) => {
     );
   }
   if (PYTHON.has(lang) || REPL.has(lang) || OUTPUT.has(lang)) return codeFigure(t, lang, code);
-  return `<figure class="code"${lineAttr(t)}>${lang ? `<figcaption>${esc(lang)}</figcaption>` : ""}<pre><code>${esc(code)}</code></pre></figure>\n`;
+  // Otros lenguajes (bash, JS, JSON, SQL, YAML…) y el árbol de carpetas.
+  const title = t.info.trim().split(/\s+/).slice(1).join(" ");
+  const info = langInfo(lang);
+  const isTree = TREE.has(lang);
+  if (info || isTree) {
+    const body = isTree ? highlightTree(code) : highlightCode(code, lang);
+    const name = isTree ? "Estructura" : info.name;
+    const numbered = !isTree && code.split("\n").length > 3;
+    return (
+      `<figure class="code is-${isTree ? "tree" : info.key}"${lineAttr(t)}>` +
+      `<figcaption>${title ? `<span class="code-title">${esc(title)}</span>` : ""}<span class="code-lang">${name}</span></figcaption>` +
+      `<pre${numbered ? ' class="numbered"' : ""}><code>${body}</code></pre>` +
+      `<pre class="code-src" hidden>${esc(code)}</pre></figure>\n`
+    );
+  }
+  return (
+    `<figure class="code"${lineAttr(t)}>${lang ? `<figcaption><span class="code-lang">${esc(lang)}</span></figcaption>` : ""}` +
+    `<pre><code>${plainLines(code)}</code></pre><pre class="code-src" hidden>${esc(code)}</pre></figure>\n`
+  );
 };
 
 // ```python [título] [estatico]  código con colores y números de renglón; se
@@ -633,10 +663,40 @@ md.core.ruler.after("split_ht", "numbering", (state) => {
 // ---------- API ----------
 
 export function renderNote(src) {
-  const text = String(src ?? "");
+  // La ficha (--- … ---) se dibuja aparte y se reemplaza por renglones vacíos
+  // para que los números de renglón del editor sigan coincidiendo.
+  const { meta, body, lines } = parseMeta(src);
+  const text = meta ? "\n".repeat(lines) + body : String(src ?? "");
   const env = newEnv();
-  const html = md.render(text, env);
-  return { html, headings: env.headings };
+  const html = (meta ? fichaHTML(meta) : "") + md.render(text, env);
+  return { html, headings: env.headings, meta };
+}
+
+// ---------- ficha de la nota ----------
+
+const FICHA_CAMPOS = ["mes", "semana", "entrega", "horas", "nota", "repo", "demo", "stack"];
+const FICHA_NOMBRES = { mes: "Mes", semana: "Semana", entrega: "Entrega", horas: "Horas", nota: "Nota", repo: "Repo", demo: "Demo", stack: "Stack" };
+
+function fichaHTML(meta) {
+  const tipo = TIPOS[meta.tipo];
+  const estado = ESTADOS[meta.estado];
+  const chips = [];
+  if (tipo) chips.push(`<span class="ficha-tipo" data-tipo="${esc(meta.tipo)}"><span aria-hidden="true">${tipo.icono}</span> ${esc(tipo.nombre)}</span>`);
+  else if (meta.tipo) chips.push(`<span class="ficha-tipo">${esc(meta.tipo)}</span>`);
+  if (meta.estado) chips.push(`<span class="ficha-estado" data-estado="${esc(meta.estado)}">${esc(estado?.nombre ?? meta.estado)}</span>`);
+  const datos = [];
+  for (const k of FICHA_CAMPOS) {
+    const v = meta[k];
+    if (v === undefined || v === null || v === "") continue;
+    let val;
+    if (k === "stack") val = v.map((s) => `<code>${esc(s)}</code>`).join(" ");
+    else if ((k === "repo" || k === "demo") && /^https?:\/\//.test(v)) val = `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^https?:\/\/(www\.)?/, ""))}</a>`;
+    else if (k === "nota") val = `<b>${esc(v)}</b><span class="ficha-de"> / 10</span>`;
+    else val = esc(v);
+    datos.push(`<div class="ficha-dato"><dt>${FICHA_NOMBRES[k]}</dt><dd>${val}</dd></div>`);
+  }
+  if (!chips.length && !datos.length) return "";
+  return `<div class="ficha"><div class="ficha-chips">${chips.join("")}</div>${datos.length ? `<dl class="ficha-datos">${datos.join("")}</dl>` : ""}</div>\n`;
 }
 
 export { md };
