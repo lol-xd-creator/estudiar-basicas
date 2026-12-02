@@ -131,8 +131,24 @@ function setupQuestion(box) {
 
 // Con dos o más preguntas en la nota, al final aparece el puntaje: cuántas
 // respondiste, cuántas bien y la nota sobre 10.
+// Un puntaje por nota: las preguntas se agrupan por la nota que las contiene
+// (su .md). En la app, root ya es la nota; en el HTML descargado, root es el
+// document entero, con todas las notas adentro, y el puntaje no puede ir
+// pegado al document (append ahí lanza un error y corta el script).
 function setupScore(root) {
-  const qs = [...root.querySelectorAll(".box.question")].filter((q) => q.dataset.ready);
+  const groups = new Map();
+  for (const q of root.querySelectorAll(".box.question")) {
+    if (!q.dataset.ready) continue;
+    const md = q.closest(".md");
+    const box = md && root.contains(md) ? md : root.nodeType === 9 ? root.body : root;
+    if (!groups.has(box)) groups.set(box, []);
+    groups.get(box).push(q);
+  }
+  root.querySelector(":scope > .quiz-score")?.remove();
+  for (const [box, qs] of groups) scoreBar(box, qs);
+}
+
+function scoreBar(root, qs) {
   root.querySelector(":scope > .quiz-score")?.remove();
   if (qs.length < 2) return;
   const bar = document.createElement("div");
