@@ -4,7 +4,7 @@
 // que los exámenes y las cajas estén bien cerrados.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import markdownit from "markdown-it";
 
 globalThis.window = { markdownit };
@@ -12,7 +12,9 @@ globalThis.document = { addEventListener() {} };
 const { headingId, renderNote } = await import("../public/js/render.js");
 const { parseMeta } = await import("../public/js/meta.js");
 
-const DIRS = ["../contenido/curso/notas/", "../contenido/python/notas/"].map((d) => new URL(d, import.meta.url));
+// contenido/ es privado (no está en git): sin él, estas pruebas se saltean.
+const DIRS = ["../contenido/curso/notas/", "../contenido/python/notas/"].map((d) => new URL(d, import.meta.url)).filter((d) => existsSync(d));
+const SKIP = { skip: DIRS.length < 2 && "falta contenido/curso o contenido/python (es privado, no está en git)" };
 const notas = DIRS.flatMap((dir) =>
   readdirSync(dir)
     .filter((f) => f.endsWith(".md"))
@@ -34,7 +36,7 @@ const secciones = (body) => {
 };
 const porTitulo = new Map(notas.map((n) => [n.title, secciones(n.body)]));
 
-test("cada [[link]] del curso apunta a una nota y a una sección que existen", () => {
+test("cada [[link]] del curso apunta a una nota y a una sección que existen", SKIP, () => {
   const rotos = [];
   for (const n of notas) {
     const sinCodigo = n.body.replace(/^\s*```[\s\S]*?^\s*```/gm, "");
@@ -48,12 +50,12 @@ test("cada [[link]] del curso apunta a una nota y a una sección que existen", (
   assert.deepEqual([...new Set(rotos)], []);
 });
 
-test("los títulos del curso no se repiten", () => {
+test("los títulos del curso no se repiten", SKIP, () => {
   const vistos = notas.map((n) => n.title);
   assert.deepEqual(vistos.filter((t, i) => vistos.indexOf(t) !== i), []);
 });
 
-test("las notas del curso tienen ficha con tipo y mes, salvo la plantilla", () => {
+test("las notas del curso tienen ficha con tipo y mes, salvo la plantilla", SKIP, () => {
   const delCurso = new Set(readdirSync(DIRS[0]));
   for (const n of notas.filter((n) => delCurso.has(n.file) && !n.file.startsWith("61-"))) {
     const { meta } = parseMeta(n.body);
@@ -62,7 +64,7 @@ test("las notas del curso tienen ficha con tipo y mes, salvo la plantilla", () =
   }
 });
 
-test("los simulacros tienen todas las preguntas con una respuesta marcada y sus referencias", () => {
+test("los simulacros tienen todas las preguntas con una respuesta marcada y sus referencias", SKIP, () => {
   for (const f of ["21-simulacro-1.md", "22-simulacro-2.md"]) {
     const n = notas.find((x) => x.file === f);
     const preguntas = n.body.split(/^::: pregunta /m).slice(1);
@@ -74,7 +76,7 @@ test("los simulacros tienen todas las preguntas con una respuesta marcada y sus 
   }
 });
 
-test("las notas del curso se dibujan sin cajas abiertas", () => {
+test("las notas del curso se dibujan sin cajas abiertas", SKIP, () => {
   for (const n of notas) {
     const { html } = renderNote(n.body);
     assert.doesNotMatch(html, /<p>:::/, `${n.file}: quedó un ::: sin interpretar`);

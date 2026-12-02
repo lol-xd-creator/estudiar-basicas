@@ -2,3 +2,9 @@ node_modules/
 data/
 backups/
 .env
+
+# Material de estudio: es privado de cada PC (no se sube). Solo se versiona
+# el cargador y la explicación.
+contenido/*
+!contenido/rama.mjs
+!contenido/LEEME.md
