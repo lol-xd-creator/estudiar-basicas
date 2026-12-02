@@ -11,7 +11,7 @@ Es una plataforma local (y opcionalmente en un VPS) para estudiar un **curso de 
   - El material de estudio, los desafíos, los exámenes y las entrevistas habladas.
   - Los proyectos reales (de Python, de IA y de los dos), **documentados como trabajo**: objetivo, estructura, decisiones técnicas, problemas, entregables y aprendizajes. La plataforma no ejecuta los proyectos: los documenta.
 - **El panel (`#/panel`):** es el panel de control de todo. Junta las fichas de las notas y muestra el avance por mes, los proyectos por estado, las entregas y las notas.
-- **De dónde sale:** es un fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas), la app de matemática de la facultad del mismo usuario, que vive en `D:\PROYECTOS\estudiar-basicas`. **Las dos viven en el mismo repo de GitHub (`lol-xd-creator/estudiar-basicas`), en ramas distintas.** La app de matemática está en `main` y otras ramas; esta app, en la rama **`estudiar-desarrollo`**, que se trabaja desde la carpeta `D:PROYECTOSestudiar-desarrollo`. Los cambios a la app de matemática van a sus ramas, y los del curso, a `estudiar-desarrollo`. No se mergea una rama en la otra. No se sincronizan solos: si algo de base sirve para las dos, hay que pasarlo a mano o con `git cherry-pick`.
+- **De dónde sale:** es un fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas), la app de matemática de la facultad del mismo usuario, que vive en `D:\PROYECTOS\estudiar-basicas`. **Las dos viven en el mismo repo de GitHub (`lol-xd-creator/estudiar-basicas`), en ramas distintas.** La app de matemática está en `main` y otras ramas; esta app, en la rama **`estudiar-desarrollo`**, que se trabaja desde la carpeta `D:PROYECTOSestudiar-desarrollo` o, en otra compu, desde `C:PROYECTOSestudiar-basicas` (ver abajo). Los cambios a la app de matemática van a sus ramas, y los del curso, a `estudiar-desarrollo`. No se mergea una rama en la otra. No se sincronizan solos: si algo de base sirve para las dos, hay que pasarlo a mano o con `git cherry-pick`.
 
 ## Reglas
 
@@ -27,6 +27,12 @@ Es una plataforma local (y opcionalmente en un VPS) para estudiar un **curso de 
   - Nada de `eval`: las expresiones de los gráficos tienen su propio parser (`mathexpr.js`).
 - **Finales de renglón:** los archivos usan CRLF (`core.autocrlf=true`). Si editás con scripts, respetalo.
 - **Pruebas:** `npm test` tiene que pasar antes de cerrar un cambio. Si sumás una funcionalidad, sumá su prueba en `test/`.
+- **Dónde vive cada cosa:** hay dos compus.
+  - **Con `D:PROYECTOS`:** cada app tiene su carpeta. La de matemática está en `D:PROYECTOSestudiar-basicas` y la del curso, en `D:PROYECTOSestudiar-desarrollo`.
+  - **Con `C:PROYECTOS`:** una sola carpeta, `C:PROYECTOSestudiar-basicas`, con las dos ramas.
+    - Para trabajar en una app se cambia de rama.
+    - `data/` no se versiona, así que no cambia con la rama: `data/matematica.db` es la de **matemática** y `data/desarrollo/`, la del **curso**.
+    - `contenido/am2-sofi/` es material de matemática sin commitear: **no se commitea en `estudiar-desarrollo`**.
 - **Probar en el navegador:** `npm start` y después <http://localhost:8092>. El puerto es el **8092**, porque estudiar-basicas usa el 8091. En el `.claude/launch.json` de `D:\PROYECTOS` está como `desarrollo`.
 - **Decisiones de diseño:** al usuario le gusta que se las cuenten mientras se trabaja. La interfaz tiene que ser sobria y cuidada.
 
@@ -76,7 +82,7 @@ inicio: 2026-12-01    # solo en la ficha del curso: con esto el panel sabe el me
 ```
 
 - **En la vista:** la ficha se dibuja como una tarjeta y en el Markdown se reemplaza por renglones vacíos, para no correr los números de renglón del editor.
-- **En el panel:** cuentan las notas con `tipo`, salvo `modulo`. `inicio` está hoy en la ficha de "Guía: el curso de Python e IA". Si se crea una nota raíz del curso, conviene mudarlo ahí.
+- **En el panel:** cuentan las notas con `tipo`, salvo `modulo`. `inicio` está en la ficha de la raíz "Curso de Python e IA (EPAM)" y también en la de "Guía: el curso de Python e IA" (las dos con la misma fecha).
 
 ### Cajas `:::`
 
@@ -131,6 +137,8 @@ Es el material de estudio, armado a partir del **preguntero de los simulacros de
    - Probarlo en el navegador.
 
 ### Lo que no hay que romper
+
+- El HTML descargado llama a `enhance(document)` con **todas las notas juntas**. Todo lo que haga `enhance.js` tiene que funcionar con `root` = `document`: nada de `root.append`, y lo que va "por nota" se agrupa por su `.md` (como `setupScore`). Lo prueba `test/enhance.test.js`. Si `enhance` falla, el HTML descargado queda en blanco.
 
 - El HTML descargado (`export.js`) no ejecuta Python: solo muestra el código. Eso puede seguir así.
 - La CSP ya tiene `'wasm-unsafe-eval'`. No hace falta `unsafe-eval`.
