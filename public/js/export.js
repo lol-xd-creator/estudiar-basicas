@@ -53,7 +53,11 @@ function treeHTML(kids, parentId, depth) {
 // cargan sobre la marcha se agregan con insertRule, y no aparecen en el
 // textContent de la hoja: por eso se lee cssRules.
 async function mathCSS() {
-  let css = [...window.MathJax.chtmlStylesheet().sheet.cssRules].map((r) => r.cssText).join("\n");
+  // Si todavía no se mostró ninguna nota, la hoja de MathJax existe pero no
+  // está en la página y no tiene reglas.
+  const sheet = window.MathJax.chtmlStylesheet();
+  if (!sheet.isConnected) document.head.append(sheet);
+  let css = [...(sheet.sheet?.cssRules ?? [])].map((r) => r.cssText).join("\n");
   const urls = [...new Set([...css.matchAll(/url\(\s*["']?([^"')]+\.woff2)["']?\s*\)/g)].map((m) => m[1]))];
   for (const u of urls) {
     const data = await toDataURL(u);
@@ -62,9 +66,21 @@ async function mathCSS() {
   return css;
 }
 
-export async function downloadMap(onProgress = () => {}) {
+// downloadMap(onProgress, selected): selected es el conjunto de ids que van
+// al HTML (sin él, van todas). Una nota elegida cuyo padre no se eligió
+// queda colgada del ancestro elegido más cercano, o en la raíz.
+export async function downloadMap(onProgress = () => {}, selected = null) {
   onProgress("Preparando…");
-  const list = await api.tree();
+  const all = await api.tree();
+  const byId = new Map(all.map((n) => [n.id, n]));
+  const list = selected ? all.filter((n) => selected.has(n.id)) : all;
+  if (!list.length) throw new Error("no elegiste ninguna nota");
+  const parentOf = (n) => {
+    if (!selected) return n.parent_id || null;
+    for (let p = byId.get(n.parent_id); p; p = byId.get(p.parent_id)) if (selected.has(p.id)) return p.id;
+    return null;
+  };
+  for (const n of list) n.parent_id = parentOf(n);
   const kids = new Map();
   for (const n of list) {
     const p = n.parent_id || null;
@@ -130,6 +146,11 @@ export async function downloadMap(onProgress = () => {}) {
     for (const a of div.querySelectorAll("a.wikilink")) {
       const id = byTitle.get(a.dataset.noteTitle.trim().toLowerCase());
       if (id) a.setAttribute("href", "#" + id);
+      else {
+        // La nota citada no está en esta descarga: queda como texto.
+        a.removeAttribute("href");
+        a.title = "Esta nota no está en la descarga";
+      }
     }
     const children = (kids.get(n.id) || []).map((k) => `<li><a href="#${k.id}">${esc(k.title)}</a></li>`).join("");
     const crumbs = pathOf(n.id)

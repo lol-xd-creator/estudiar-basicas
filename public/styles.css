@@ -629,3 +629,37 @@ figure.code.is-editing { border-color: color-mix(in srgb, var(--accent) 50%, var
 @keyframes flash-heading { from { background: var(--accent-soft); } to { background: transparent; } }
 .md a.wikilink[data-section]::after { content: " ↗"; font-size: 0.8em; opacity: 0.7; }
 .md :is(h2, h3, h4) { scroll-margin-top: 52px; }
+
+/* ---------- ventanas: descargar (elegir notas) y cargar ---------- */
+.dlg-back { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: var(--overlay); }
+.dlg { width: min(560px, 100%); max-height: min(86vh, 760px); display: flex; flex-direction: column; background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--shadow); font: 14px/1.5 var(--font); color: var(--text); }
+.dlg-head { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+.dlg-head h2 { margin: 0; flex: 1; font-size: 16px; font-weight: 650; color: var(--text-strong); }
+.dlg-body { padding: 12px 16px; overflow: auto; flex: 1; min-height: 0; }
+.dlg-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+.dlg-foot .spacer { flex: 1; }
+.dlg-status { font-size: 13px; color: var(--muted); }
+.dlg-status[data-kind="error"] { color: var(--danger); }
+.dlg-status[data-kind="ok"] { color: var(--ok, var(--accent)); }
+.btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--bg); border-radius: 7px; padding: 6px 14px; font: 600 13.5px var(--font); cursor: pointer; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:disabled, .dlg button:disabled { opacity: 0.5; cursor: default; }
+.pick-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.pick-count { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+.pick-list { list-style: none; margin: 0; padding: 0; }
+.pick-list li.closed > ul { display: none; }
+.pick-row { display: flex; align-items: center; gap: 2px; padding: 2px 0 2px calc(var(--depth) * 18px); }
+.pick-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; min-width: 0; }
+.pick-row label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-row input { accent-color: var(--accent); }
+.pick-n { color: var(--faint); font-size: 11.5px; }
+.pick-tw { width: 18px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 0; font-size: 12px; }
+.pick-tw.is-leaf { cursor: default; }
+.imp-drop { display: grid; gap: 10px; place-items: center; text-align: center; padding: 22px 14px; border: 1.5px dashed var(--line-strong); border-radius: 10px; color: var(--muted); }
+.imp-drop.is-over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.imp-drop .imp-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.imp-files { margin: 10px 0 0; font-size: 13px; color: var(--muted); max-height: 150px; overflow: auto; }
+.imp-files li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imp-dest { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 13.5px; }
+.imp-dest select { flex: 1; min-width: 0; }
+.imp-note { font-size: 12.5px; color: var(--faint); margin: 10px 0 0; }

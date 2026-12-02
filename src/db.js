@@ -41,6 +41,14 @@ class Notes {
       .map((r) => ({ ...r }));
   }
 
+  // all devuelve todas las notas con contenido (para la carpeta espejo).
+  all() {
+    return this.db
+      .prepare("SELECT id, parent_id, title, content, position FROM notes ORDER BY position, created_at")
+      .all()
+      .map((r) => ({ ...r }));
+  }
+
   get(id) {
     const r = this.db.prepare("SELECT * FROM notes WHERE id = ?").get(id);
     if (!r) throw new NotFound("nota inexistente");
