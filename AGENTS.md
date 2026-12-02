@@ -84,6 +84,31 @@ inicio: 2026-12-01    # solo en la ficha del curso: con esto el panel sabe el me
 - **Plantillas del editor:** van en `BLOCKS`, en `md-format.js`, y en el `<select id="box-select">` de `index.html`.
 - **Interacción:** si la caja necesita comportamiento, va en `enhance.js`. Ese archivo se reutiliza tal cual dentro del HTML descargado, así que **no puede importar nada**.
 
+## El curso (`contenido/curso/`)
+
+Es el material de estudio, armado a partir del **preguntero de los simulacros del examen de ingreso a EPAM** (77 preguntas). El preguntero es un HTML del usuario que vive fuera del repo, en `OneDrive\PASANTIA\Python\`.
+
+- **`cargar.mjs`** arma el árbol por la API:
+  - La raíz es "Curso de Python e IA (EPAM)". Adentro van:
+    - mapa y vocabulario;
+    - el apunte de `contenido/python/`;
+    - práctica, simulacros, mini proyectos, IA y herramientas.
+  - Al recargar, **conserva `estado`, `nota` y `horas` de las fichas** por título.
+  - Borra la raíz suelta "Python (EPAM)" si la había.
+  - "Trabajo en EPAM" es del usuario: se crea solo si no existe y nunca se toca.
+- **`generar-simulacros.mjs`** arma las notas 21 y 22 desde el preguntero. Cada pregunta lleva links a la sección exacta del apunte, del vocabulario y de la práctica. Las reglas están en `RULES` y `TOPIC`: **si se cambia un título o una sección enlazada, hay que cambiarlo ahí**.
+- **`test/curso.test.js`** controla:
+  - que todo `[[Título#Sección]]` exista;
+  - que no se repitan títulos;
+  - las fichas;
+  - los simulacros.
+- **Código de las notas:**
+  - Los bloques ````python```` usan solo la biblioteca estándar, porque Pyodide todavía no trae numpy.
+  - Los que necesitan librerías, pytest o APIs van como ````python norun 🖥 En tu compu```` (sin botón ▶).
+  - Las salidas esperadas van en ````salida````.
+  - Todo el código de las soluciones se comprobó con Python 3.15 y con Pyodide (3.14).
+- **Ojo con `data/`:** si esta carpeta se usa también con la rama `main`, `data/matematica.db` es la base de la app de **matemática**. No cargar el curso ahí sin mirar. En `C:\PROYECTOS\estudiar-basicas`, el curso vive en una base aparte, **`data/desarrollo/`**, y la app se arranca con `DATA_DIR=data/desarrollo node server.js` (en PowerShell: `$env:DATA_DIR="data/desarrollo"; node server.js`). No se usa `.env` para esto porque lo leería también la app de matemática. Para pruebas descartables: `DATA_DIR=<carpeta temporal> PORT=8093 node server.js`.
+
 ## Próximo paso: librerías de IA en el navegador
 
 **Pendiente; todavía no se empezó.** El objetivo es que los bloques ```` ```python ```` puedan usar **numpy, pandas, matplotlib y scikit-learn**, y que los gráficos de matplotlib se vean en la nota.
@@ -113,5 +138,5 @@ inicio: 2026-12-01    # solo en la ficha del curso: con esto el panel sabe el me
 ## Después
 
 - **Deploy:** adaptar `deploy/` y `DEPLOY.md`, que siguen siendo los de estudiar-basicas. Hay que cambiar el nombre del servicio, el usuario, la carpeta y el puerto (8092).
-- **Contenido real del curso:** cargarlo mes por mes. Lo ideal es guardarlo en `contenido/curso/` con su `cargar.mjs`, como `contenido/python/`, así se puede volver a cargar.
+- **Material del programa de EPAM:** cuando llegue, sumarlo como notas nuevas en `contenido/curso/notas/` (y en el `CURSO` de `cargar.mjs`) o, si es del usuario, debajo de "Trabajo en EPAM".
 - **Grabaciones de las entrevistas:** hoy quedan solo en el navegador. Si el usuario quiere guardarlas, `/api/media` tendría que aceptar audio (`audio/webm`).

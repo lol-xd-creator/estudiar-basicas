@@ -43,15 +43,16 @@ Abre en <http://localhost:8092>; también se puede abrir con doble clic en `inic
 | `npm run backup` | Copia de los datos en `backups/` |
 | `npm run password` | Definir la contraseña (para abrirla desde otra máquina) |
 | `npm install && npm run vendor` | Copiar MathJax, markdown-it, Pyodide y las fuentes a `public/vendor/` (solo si hace falta) |
-| `node contenido/python/cargar.mjs` | Cargar el material de Python (con la app corriendo) |
+| `node contenido/curso/cargar.mjs` | Cargar el **curso de Python e IA (EPAM)**, con el apunte de Python adentro (con la app corriendo). Se puede repetir: conserva el avance de las fichas |
+| `node contenido/curso/generar-simulacros.mjs <preguntero.html>` | Rearmar los dos simulacros a partir del preguntero de EPAM |
 
 ## Estado
 
 | | |
 |---|---|
-| ✅ Hecho | Fork, ficha de las notas, panel de control, cajas del curso, entrevistas habladas, puntaje de exámenes, colores para más lenguajes, tema neón con fuentes, guía y ejemplos de fábrica, pruebas (39) |
+| ✅ Hecho | Fork, ficha de las notas, panel de control, cajas del curso, entrevistas habladas, puntaje de exámenes, colores para más lenguajes, tema neón con fuentes, guía y ejemplos de fábrica, **material del curso de Python e IA** (`contenido/curso/`), pruebas (44) |
 | ⏭ **Próximo paso** | **Librerías de IA en el navegador**: numpy, pandas, matplotlib y scikit-learn en los bloques ```` ```python ````. Está pendiente; el detalle de cómo encararlo está en [AGENTS.md](AGENTS.md#próximo-paso-librerías-de-ia-en-el-navegador). |
-| 🕓 Después | Adaptar `deploy/` y `DEPLOY.md` (hoy son los de estudiar-basicas). Cargar el contenido real del curso, mes por mes. |
+| 🕓 Después | Adaptar `deploy/` y `DEPLOY.md` (hoy son los de estudiar-basicas). Sumar el material del programa de EPAM a medida que llegue (meses 5 y 6). |
 
 ## Estructura
 
@@ -76,6 +77,6 @@ Lo propio del fork está en **negrita**.
 | `public/styles.css`, `math.css`, `themes.css` | Estilos base, de lo matemático y los temas día y noche |
 | **`public/desarrollo.css`** | **Tema neón, fuentes, ficha, cajas nuevas, panel** |
 | `public/vendor/` | MathJax, markdown-it, Pyodide y **`fonts/`**, copiados con `npm run vendor` |
-| `contenido/` | Material cargable por script (`rama.mjs`); hoy, `python/` |
+| `contenido/` | Material cargable por script: **`curso/`** (el curso entero: simulacros, práctica, proyectos, IA y herramientas) y `python/` (el apunte de teoría, que el curso incluye) |
 | `test/` | Pruebas (**`desarrollo.test.js`**: ficha, panel y resaltado) |
 | `deploy/` | Instalación en un VPS (todavía la de estudiar-basicas) |
