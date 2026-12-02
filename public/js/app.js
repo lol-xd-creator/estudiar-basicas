@@ -11,6 +11,8 @@ import { mountPython } from "./pyrun.js";
 import { applyFormat, continueList, indent, insertSymbol, insertFicha, mathAt } from "./md-format.js";
 import { renderPanel } from "./panel.js";
 import { downloadMap } from "./export.js";
+import { pickNotes } from "./dialogo.js";
+import { openImport } from "./importar.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -667,13 +669,27 @@ els.moreMenu.addEventListener("click", (e) => {
 });
 
 $("new-root").addEventListener("click", () => createNote(null));
+// ⤓ abre el árbol con casillas: se descarga solo lo elegido. Si hay una
+// nota abierta, arranca elegida esa nota con su rama; si no, todo.
 $("download-map").addEventListener("click", async () => {
   await flush();
-  try {
-    await downloadMap((msg) => setStatus(msg));
-  } catch (e) {
-    setStatus("No se pudo descargar: " + e.message, "error");
+  const list = await api.tree();
+  let initial = null;
+  if (state.note) {
+    initial = [state.note.id];
+    for (let i = 0; i < initial.length; i++) for (const n of list) if (n.parent_id === initial[i]) initial.push(n.id);
   }
+  await pickNotes(list, {
+    title: "Descargar como HTML",
+    okText: "Descargar",
+    initial,
+    onOk: (ids, dlg) => downloadMap((msg) => dlg.status(msg), ids),
+  });
+});
+// ⤒ Cargar: Notion (zip o carpeta), Markdown o CSV, debajo de la nota abierta.
+$("import-btn").addEventListener("click", async () => {
+  await flush();
+  openImport({ list: await api.tree(), current: state.note?.id ?? null, onDone: () => reloadTree() });
 });
 $("expand-all").addEventListener("click", () => tree.expandAll(true));
 $("collapse-all").addEventListener("click", () => tree.expandAll(false));
@@ -762,6 +778,10 @@ function setSideHidden(hidden) {
 }
 $("side-hide").addEventListener("click", () => setSideHidden(true));
 $("side-show").addEventListener("click", () => setSideHidden(false));
+// El panel y la pantalla vacía tienen su propio ☰ (la barra de la nota no se ve ahí).
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-side-show]")) setSideHidden(false);
+});
 document.addEventListener("keydown", (e) => {
   // Ctrl+B fuera del editor (en el editor es negrita).
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b" && !e.target.closest("textarea, input")) {

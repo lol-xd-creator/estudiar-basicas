@@ -146,7 +146,7 @@ export function renderPanel(root, items, treeList) {
 
   root.innerHTML =
     `<div class="panel-inner">` +
-    `<header class="panel-head"><h1>Panel del curso</h1><span class="panel-sub">Python e IA · ${MESES} meses${inicio ? ` · desde el ${fmtDate(inicio)}` : ""}</span></header>` +
+    `<header class="panel-head"><button type="button" class="btn-icon side-show" data-side-show title="Mostrar el mapa (Ctrl+B)" aria-label="Mostrar el mapa">☰</button><h1>Panel del curso</h1><span class="panel-sub">Python e IA · ${MESES} meses${inicio ? ` · desde el ${fmtDate(inicio)}` : ""}</span></header>` +
     empty +
     kpis +
     `<h2>Los ${MESES} meses <small>hecho / total de cada mes</small></h2><div class="months">${months}</div>` +

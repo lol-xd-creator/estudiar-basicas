@@ -11,7 +11,7 @@ Es una plataforma local (y opcionalmente en un VPS) para estudiar un **curso de 
   - El material de estudio, los desafíos, los exámenes y las entrevistas habladas.
   - Los proyectos reales (de Python, de IA y de los dos), **documentados como trabajo**: objetivo, estructura, decisiones técnicas, problemas, entregables y aprendizajes. La plataforma no ejecuta los proyectos: los documenta.
 - **El panel (`#/panel`):** es el panel de control de todo. Junta las fichas de las notas y muestra el avance por mes, los proyectos por estado, las entregas y las notas.
-- **De dónde sale:** es un fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas), la app de matemática de la facultad del mismo usuario, que vive en `D:\PROYECTOS\estudiar-basicas`. **Las dos viven en el mismo repo de GitHub (`lol-xd-creator/estudiar-basicas`), en ramas distintas.** La app de matemática está en `main` y otras ramas; esta app, en la rama **`estudiar-desarrollo`**, que se trabaja desde la carpeta `D:PROYECTOSestudiar-desarrollo` o, en otra compu, desde `C:PROYECTOSestudiar-basicas` (ver abajo). Los cambios a la app de matemática van a sus ramas, y los del curso, a `estudiar-desarrollo`. No se mergea una rama en la otra. No se sincronizan solos: si algo de base sirve para las dos, hay que pasarlo a mano o con `git cherry-pick`.
+- **De dónde sale:** es un fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas), la app de matemática de la facultad del mismo usuario, que vive en `D:\PROYECTOS\estudiar-basicas`. **Las dos viven en el mismo repo de GitHub (`lol-xd-creator/estudiar-basicas`), en ramas distintas.** La app de matemática está en `main` y otras ramas; esta app, en la rama **`estudiar-desarrollo`**, que se trabaja desde la carpeta `D:\PROYECTOS\estudiar-desarrollo` o, en otra compu, desde `C:\PROYECTOS\estudiar-basicas` (ver abajo). Los cambios a la app de matemática van a sus ramas, y los del curso, a `estudiar-desarrollo`. No se mergea una rama en la otra. No se sincronizan solos: si algo de base sirve para las dos, hay que pasarlo a mano o con `git cherry-pick`.
 
 ## Reglas
 
@@ -28,20 +28,63 @@ Es una plataforma local (y opcionalmente en un VPS) para estudiar un **curso de 
 - **Finales de renglón:** los archivos usan CRLF (`core.autocrlf=true`). Si editás con scripts, respetalo.
 - **Pruebas:** `npm test` tiene que pasar antes de cerrar un cambio. Si sumás una funcionalidad, sumá su prueba en `test/`.
 - **Dónde vive cada cosa:** hay dos compus.
-  - **Con `D:PROYECTOS`:** cada app tiene su carpeta. La de matemática está en `D:PROYECTOSestudiar-basicas` y la del curso, en `D:PROYECTOSestudiar-desarrollo`.
-  - **Con `C:PROYECTOS`:** una sola carpeta, `C:PROYECTOSestudiar-basicas`, con las dos ramas.
+  - **Con `D:\PROYECTOS`:** cada app tiene su carpeta. La de matemática está en `D:\PROYECTOS\estudiar-basicas` y la del curso, en `D:\PROYECTOS\estudiar-desarrollo`.
+  - **Con `C:\PROYECTOS`:** una sola carpeta, `C:\PROYECTOS\estudiar-basicas`, con las dos ramas.
     - Para trabajar en una app se cambia de rama.
     - `data/` no se versiona, así que no cambia con la rama: `data/matematica.db` es la de **matemática** y `data/desarrollo/`, la del **curso**.
     - `contenido/am2-sofi/` es material de matemática sin commitear: **no se commitea en `estudiar-desarrollo`**.
 - **Probar en el navegador:** `npm start` y después <http://localhost:8092>. El puerto es el **8092**, porque estudiar-basicas usa el 8091. En el `.claude/launch.json` de `D:\PROYECTOS` está como `desarrollo`.
 - **Decisiones de diseño:** al usuario le gusta que se las cuenten mientras se trabaja. La interfaz tiene que ser sobria y cuidada.
 
+## Datos privados, carpeta espejo, descargar y cargar
+
+Estas funciones son **iguales en las dos apps**: estudiar-basicas y esta. Si cambiás una en una app, pasala a la otra.
+
+- **Qué no se sube nunca a GitHub:**
+  - **`data/`:**
+    - `matematica.db`, la base;
+    - `notas/`, la carpeta espejo;
+    - `papelera/`, la copia de lo que se borró desde la carpeta espejo;
+    - `media/`, las imágenes.
+  - **`contenido/`:** el material cargable por script. Solo se versionan `contenido/rama.mjs` y `contenido/LEEME.md`.
+  - **En GitHub queda solo el código.** Para pasar material de una PC a otra se copia a mano, o se usa **⤓ Descargar** / **⤒ Cargar**.
+- **Al sacar `contenido/` de git** (commit "contenido privado"), la otra PC, al hacer `git pull`, **borra de su disco** los archivos de `contenido/` que estaban versionados.
+  - **Antes de hacer el pull ahí:** copiar `contenido/` a otro lado, hacer el pull y volver a copiarla.
+  - **Si ya se borró:** recuperarla con `git checkout <commit-anterior> -- contenido` y después `git rm -r --cached contenido`, para que no vuelva a quedar versionada.
+- **Carpeta espejo (`src/espejo.js`):**
+  - **Dónde está:** en `<DATA_DIR>/notas`. Se puede cambiar con `NOTES_DIR`, y se apaga con `MIRROR=0`.
+  - **Formato:** cada nota es un `NN Título.md` con su contenido tal cual, y sus subnotas van en la carpeta `NN Título/`, al lado. El índice `.estudiar.json` relaciona cada archivo con el id de su nota.
+  - **Sincronización:** va en los dos sentidos, y **primero siempre se lee la carpeta y después se escribe**.
+    - Editar un archivo actualiza la nota.
+    - Un archivo nuevo crea una nota. Si está en una carpeta nueva, también se crea una nota para la carpeta.
+    - Renombrar o mover un archivo con el mismo contenido cambia el título o el padre de la nota.
+    - Borrar un archivo borra la nota, previa copia en `<DATA_DIR>/papelera/<fecha>/`.
+  - **Límites de seguridad:**
+    - Si faltan más de 25 archivos de golpe, no se borra nada y queda un aviso en la consola.
+    - Si se borra el `.md` de una nota pero su carpeta de subnotas sigue ahí, la nota no se borra.
+  - **Cuándo corre:** después de cada escritura por la API (`mirror.schedule()` en `server.js`) y con `fs.watch`. Todo el código es sincrónico, para que nunca se pisen la app y la vigilancia.
+  - **Pruebas:** `test/espejo.test.js`.
+- **⤓ Descargar (`public/js/dialogo.js` + `export.js`):** abre el árbol con casillas (`pickNotes`) y `downloadMap(onProgress, ids)` arma el HTML solo con lo elegido.
+  - Una nota cuyo padre no se eligió queda colgada del ancestro elegido más cercano.
+  - Los `[[links]]` a notas que no van en la descarga quedan como texto.
+- **⤒ Cargar (`public/js/importar.js` + `notion.js`):** importa una exportación de Notion en formato *Markdown & CSV*.
+  - **Qué acepta:** el `.zip` (se lee sin dependencias, con `DecompressionStream`, incluso si trae otro `.zip` adentro), la carpeta descomprimida, o archivos `.md` y `.csv` sueltos.
+  - **Qué hace `notion.js`:** es puro (sin DOM) y lo prueban `test/notion.test.js` y `test/zip.test.js`.
+    - Saca los ids de 32 caracteres de los nombres.
+    - Arma la jerarquía con las carpetas.
+    - Pasa las bases de datos a tablas, con una nota hija por fila, y las propiedades de cada fila a una tabla.
+    - Convierte los links entre páginas en `[[Título]]`.
+    - Convierte `<aside>` en `::: observacion` y `<details>` en `::: detalle`.
+    - Deja las imágenes como `asset:` para que `importar.js` las suba a `/api/media`.
+  - **Qué no se importa:** los adjuntos que no son imágenes. Quedan nombrados en el texto.
+
 ## Arquitectura
 
 ```arbol
-server.js                 HTTP: estáticos, API JSON, imágenes, login, CSP
+server.js                 HTTP: estáticos, API JSON, imágenes, login, CSP; engancha la carpeta espejo
 src/
-  db.js                   SQLite: árbol de notas; tree() con tipo/estado, panel() con las fichas
+  db.js                   SQLite: árbol de notas; tree() con tipo/estado, panel() con las fichas, all() para el espejo
+  espejo.js               carpeta espejo data/notas (archivos ↔ base)
   auth.js                 login de un usuario (scrypt + cookie firmada)
   seed/                   notas de una base vacía (guías y ejemplos)
 public/
@@ -49,6 +92,10 @@ public/
   desarrollo.css          lo propio del fork: tema neón, fuentes, ficha, cajas, panel
   js/
     app.js                arranque y ruteo: #/n/<id> (nota) y #/panel
+    dialogo.js            ventanas: modal() y pickNotes() (árbol con casillas)
+    export.js, bundle.js  ⤓ HTML descargable con las notas elegidas
+    importar.js           ⤒ cargar: .zip / carpeta / .md / .csv → notas por la API
+    notion.js             conversor puro de la exportación de Notion
     meta.js               ficha --- de las notas (Node y navegador)
     panel.js              panel de control
     render.js             Markdown → HTML: cajas :::, ficha, código, fórmulas
@@ -57,7 +104,8 @@ public/
     pyhighlight.js        colores de Python
     pyrun.js, py-worker.js   ejecutar Python con Pyodide en un worker (10 s de corte)
   vendor/                 MathJax, markdown-it, pyodide, fonts (npm run vendor)
-contenido/                material cargable por API (rama.mjs + cargar.mjs por carpeta)
+contenido/                material cargable por API (rama.mjs + cargar.mjs por carpeta); PRIVADO, fuera de git
+data/                     base, carpeta espejo (notas/), papelera/ y media/; PRIVADO, fuera de git
 test/                     node --test
 ```
 
@@ -92,7 +140,7 @@ inicio: 2026-12-01    # solo en la ficha del curso: con esto el panel sabe el me
 
 ## El curso (`contenido/curso/`)
 
-Es el material de estudio, armado a partir del **preguntero de los simulacros del examen de ingreso a EPAM** (77 preguntas). El preguntero es un HTML del usuario que vive fuera del repo, en `OneDrive\PASANTIA\Python\`.
+**Es privado: no está en git** (ver "Datos privados" más arriba). Lo que sigue describe lo que hay en la carpeta de cada PC. Es el material de estudio, armado a partir del **preguntero de los simulacros del examen de ingreso a EPAM** (77 preguntas). El preguntero es un HTML del usuario que vive fuera del repo, en `OneDrive\PASANTIA\Python\`.
 
 - **`cargar.mjs`** arma el árbol por la API:
   - La raíz es "Curso de Python e IA (EPAM)". Adentro van:

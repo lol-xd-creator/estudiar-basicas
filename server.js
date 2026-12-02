@@ -13,6 +13,8 @@
 //   SESSION_SECRET     secreto para firmar la cookie de sesión
 //   COOKIE_SECURE=1    cookie solo por HTTPS (en el VPS, detrás de Caddy)
 //   TRUST_PROXY=1      tomar la IP real de X-Forwarded-For (detrás de Caddy)
+//   NOTES_DIR          carpeta espejo con las notas como archivos (<DATA_DIR>/notas)
+//   MIRROR=0           no usar la carpeta espejo
 import { createServer } from "node:http";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -21,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { openDB, NotFound, BadRequest } from "./src/db.js";
 import { seed } from "./src/seed.js";
 import { createAuth } from "./src/auth.js";
+import { createMirror } from "./src/espejo.js";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC = join(ROOT, "public");
@@ -49,6 +52,14 @@ if (auth.enabled && !process.env.SESSION_SECRET) {
 
 const notes = openDB(process.env.DB || join(DATA, "matematica.db"));
 if (notes.count() === 0) seed(notes);
+
+// Carpeta espejo: las notas como archivos .md, sincronizadas en los dos
+// sentidos (ver src/espejo.js). Lo borrado desde ahí va a <DATA_DIR>/papelera.
+const mirror =
+  process.env.MIRROR === "0"
+    ? null
+    : createMirror(notes, { dir: resolve(process.env.NOTES_DIR || join(DATA, "notas")), trash: join(DATA, "papelera") });
+mirror?.start();
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -161,6 +172,7 @@ async function api(req, res, url) {
     const raw = path === "/api/media";
     const body = !raw && (req.method === "POST" || req.method === "PUT") ? await readJSON(req) : undefined;
     const out = await route[2](route[1].slice(1), body, url, req);
+    if (req.method !== "GET" && path !== "/api/media") mirror?.schedule();
     send(res, out === undefined ? 204 : 200, out);
   } catch (e) {
     if (e instanceof NotFound) return send(res, 404, { error: e.message });

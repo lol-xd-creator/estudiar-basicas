@@ -34,7 +34,8 @@
         <button type="button" class="btn-ghost" id="new-root" title="Nueva nota en la raíz">+ Nota</button>
         <a class="btn-ghost panel-link" id="panel-link" href="#/panel" title="Panel de control del curso (Ctrl+Shift+P)">▦ Panel</a>
         <span class="spacer"></span>
-        <button type="button" class="btn-icon" id="download-map" title="Descargar todo el mapa (HTML con los dos temas)">⤓</button>
+        <button type="button" class="btn-icon" id="import-btn" title="Cargar notas: exportación de Notion (.zip o carpeta), Markdown o CSV">⤒</button>
+        <button type="button" class="btn-icon" id="download-map" title="Descargar notas como HTML (elegís cuáles)">⤓</button>
         <button type="button" class="btn-icon" id="expand-all" title="Desplegar todo">⊞</button>
         <button type="button" class="btn-icon" id="collapse-all" title="Plegar todo">⊟</button>
         <button type="button" class="btn-icon" id="logout" title="Cerrar sesión" hidden>⏻</button>
@@ -47,6 +48,7 @@
 
     <main class="main" id="main">
       <div class="placeholder" id="placeholder">
+        <button type="button" class="btn-icon side-show" data-side-show title="Mostrar el mapa (Ctrl+B)" aria-label="Mostrar el mapa">☰</button>
         <p>Elegí una nota del árbol o creá una nueva.</p>
       </div>
 

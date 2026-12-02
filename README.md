@@ -24,6 +24,10 @@ Es un **fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-ba
   - Colores de neón: fondo `#001619`, texto `#c7f8fe` y acento `#50e8f4`.
   - Fuentes: Space Grotesk en los títulos, IBM Plex Sans en el texto y JetBrains Mono en el código.
 
+- **⤓ Descargar:** abre el árbol con casillas para elegir qué notas van al HTML, que anda sin internet.
+- **⤒ Cargar:** importa una exportación de **Notion** (*Markdown & CSV*), ya sea el `.zip` o la carpeta, o archivos `.md` y `.csv` sueltos. Mantiene la jerarquía, las bases de datos (como tablas, con una nota por fila), las imágenes y los links entre páginas.
+- **Carpeta espejo `data/notas`:** todas las notas como archivos `.md`, en carpetas como el árbol. Se puede editar, agregar, renombrar o borrar desde ahí, y la app se entera. Lo que se borra queda copiado en `data/papelera`.
+
 La nota **"Guía: el curso de Python e IA"** viene de fábrica y muestra todo esto con ejemplos. **"Guía: cómo escribir matemática acá"** muestra las fórmulas y los gráficos.
 
 ## Uso
@@ -34,7 +38,7 @@ Requiere Node 24 o más nuevo. No tiene dependencias para correr.
 npm start
 ```
 
-Abre en <http://localhost:8092>; también se puede abrir con doble clic en `iniciar.cmd`. Usa el puerto 8092 para convivir con estudiar-basicas, que usa el 8091. Los datos quedan en `data/` (`matematica.db` + `media/`) y no se versionan. Con la base vacía, se cargan solas las notas de `src/seed/`.
+Abre en <http://localhost:8092>; también se puede abrir con doble clic en `iniciar.cmd`. Usa el puerto 8092 para convivir con estudiar-basicas, que usa el 8091. Todo lo tuyo es **privado de esta PC** y no se sube a GitHub: `data/` (la base `matematica.db`, la carpeta espejo `notas/`, la `papelera/` y las imágenes de `media/`) y `contenido/` (el material cargable por script). En el repo queda solo el código. Con la base vacía, se cargan solas las notas de `src/seed/`.
 
 | Comando | Para qué |
 |---|---|
@@ -50,7 +54,7 @@ Abre en <http://localhost:8092>; también se puede abrir con doble clic en `inic
 
 | | |
 |---|---|
-| ✅ Hecho | Fork, ficha de las notas, panel de control, cajas del curso, entrevistas habladas, puntaje de exámenes, colores para más lenguajes, tema neón con fuentes, guía y ejemplos de fábrica, **material del curso de Python e IA** (`contenido/curso/`), pruebas (44) |
+| ✅ Hecho | Descargar eligiendo notas, cargar desde Notion, carpeta espejo `data/notas`, `contenido/` y `data/` privados; fork, ficha de las notas, panel de control, cajas del curso, entrevistas habladas, puntaje de exámenes, colores para más lenguajes, tema neón con fuentes, guía y ejemplos de fábrica, **material del curso de Python e IA** (`contenido/curso/`, privado), pruebas (56) |
 | ⏭ **Próximo paso** | **Librerías de IA en el navegador**: numpy, pandas, matplotlib y scikit-learn en los bloques ```` ```python ````. Está pendiente; el detalle de cómo encararlo está en [AGENTS.md](AGENTS.md#próximo-paso-librerías-de-ia-en-el-navegador). |
 | 🕓 Después | Adaptar `deploy/` y `DEPLOY.md` (hoy son los de estudiar-basicas). Sumar el material del programa de EPAM a medida que llegue (meses 5 y 6). |
 
