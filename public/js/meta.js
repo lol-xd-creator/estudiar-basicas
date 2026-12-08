@@ -17,19 +17,19 @@
 // nota). Sin dependencias: corre igual en Node y en el navegador.
 
 export const TIPOS = {
-  modulo: { nombre: "Módulo", plural: "Módulos", icono: "◆" },
-  material: { nombre: "Material", plural: "Material de estudio", icono: "▤" },
-  desafio: { nombre: "Desafío", plural: "Desafíos", icono: "⚑" },
-  examen: { nombre: "Examen", plural: "Exámenes", icono: "✎" },
-  entrevista: { nombre: "Entrevista", plural: "Entrevistas", icono: "◉" },
-  proyecto: { nombre: "Proyecto", plural: "Proyectos", icono: "▣" },
+  modulo: { nombre: "Module", plural: "Modules", icono: "◆" },
+  material: { nombre: "Material", plural: "Study material", icono: "▤" },
+  desafio: { nombre: "Challenge", plural: "Challenges", icono: "⚑" },
+  examen: { nombre: "Exam", plural: "Exams", icono: "✎" },
+  entrevista: { nombre: "Interview", plural: "Interviews", icono: "◉" },
+  proyecto: { nombre: "Project", plural: "Projects", icono: "▣" },
 };
 
 export const ESTADOS = {
-  pendiente: { nombre: "Pendiente", orden: 0 },
-  "en curso": { nombre: "En curso", orden: 1 },
-  hecho: { nombre: "Hecho", orden: 2 },
-  entregado: { nombre: "Entregado", orden: 3 },
+  pendiente: { nombre: "To do", orden: 0 },
+  "en curso": { nombre: "In progress", orden: 1 },
+  hecho: { nombre: "Done", orden: 2 },
+  entregado: { nombre: "Delivered", orden: 3 },
 };
 
 const norm = (s) =>

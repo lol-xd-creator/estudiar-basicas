@@ -76,8 +76,8 @@ test("en el HTML descargado, enhance(document) no falla y pone un puntaje por no
   assert.equal(barras(examen1).length, 1);
   assert.equal(barras(examen2).length, 1);
   assert.equal(barras(unaSola).length, 0); // con una sola pregunta no hay puntaje
-  assert.match(barras(examen1)[0].innerHTML, /\/ 3 bien/);
-  assert.match(barras(examen2)[0].innerHTML, /\/ 2 bien/);
+  assert.match(barras(examen1)[0].innerHTML, /\/ 3 right/);
+  assert.match(barras(examen2)[0].innerHTML, /\/ 2 right/);
 });
 
 test("en la app, enhance(nota) pone el puntaje al pie de esa nota", () => {

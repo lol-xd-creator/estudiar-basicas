@@ -13,7 +13,7 @@ const mdEn = (dir) =>
   );
 const files = [
   ...readdirSync(new URL("../src/seed/", import.meta.url)).map((f) => new URL(`../src/seed/${f}`, import.meta.url)),
-  ...readdirSync(new URL("../contenido/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).flatMap((d) =>
+  ...readdirSync(new URL("../contenido/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("_")).map((d) => d.name).flatMap((d) =>
     mdEn(new URL(`../contenido/${d}/notas/`, import.meta.url)),
   ),
 ];

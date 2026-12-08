@@ -47,14 +47,14 @@ Abre en <http://localhost:8092>; también se puede abrir con doble clic en `inic
 | `npm run backup` | Copia de los datos en `backups/` |
 | `npm run password` | Definir la contraseña (para abrirla desde otra máquina) |
 | `npm install && npm run vendor` | Copiar MathJax, markdown-it, Pyodide y las fuentes a `public/vendor/` (solo si hace falta) |
-| `node contenido/curso/cargar.mjs` | Cargar el **curso de Python e IA (EPAM)**, con el apunte de Python adentro (con la app corriendo). Se puede repetir: conserva el avance de las fichas |
+| `node contenido/curso/cargar.mjs` | Cargar el **curso de Python e IA (EPAM)** ("Python and AI Course (EPAM)", todo en inglés), con el apunte de Python adentro (con la app corriendo). Se puede repetir: conserva el avance de las fichas |
 | `node contenido/curso/generar-simulacros.mjs <preguntero.html>` | Rearmar los dos simulacros a partir del preguntero de EPAM |
 
 ## Estado
 
 | | |
 |---|---|
-| ✅ Hecho | Descargar eligiendo notas, cargar desde Notion, carpeta espejo `data/notas`, `contenido/` y `data/` privados; fork, ficha de las notas, panel de control, cajas del curso, entrevistas habladas, puntaje de exámenes, colores para más lenguajes, tema neón con fuentes, guía y ejemplos de fábrica, **material del curso de Python e IA** (`contenido/curso/`, privado), pruebas (56) |
+| ✅ Hecho | Descargar eligiendo notas, cargar desde Notion, carpeta espejo `data/notas`, `contenido/` y `data/` privados; fork, ficha de las notas, panel de control, cajas del curso, entrevistas habladas, puntaje de exámenes, colores para más lenguajes, tema neón con fuentes, guía y ejemplos de fábrica, **material del curso de Python e IA** (`contenido/curso/`, privado, **en inglés**, con los rótulos de las notas en inglés), pruebas (56) |
 | ⏭ **Próximo paso** | **Librerías de IA en el navegador**: numpy, pandas, matplotlib y scikit-learn en los bloques ```` ```python ````. Está pendiente; el detalle de cómo encararlo está en [AGENTS.md](AGENTS.md#próximo-paso-librerías-de-ia-en-el-navegador). |
 | 🕓 Después | Adaptar `deploy/` y `DEPLOY.md` (hoy son los de estudiar-basicas). Sumar el material del programa de EPAM a medida que llegue (meses 5 y 6). |
 

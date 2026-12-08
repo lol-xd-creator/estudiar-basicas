@@ -20,7 +20,7 @@ def __run(src):
     before = set(sys.modules)
     err = None
     def no_input(prompt=""):
-        raise RuntimeError("input() no está disponible acá: poné los datos directamente en el código")
+        raise RuntimeError("input() isn't available here: put the data directly in the code")
     ns["input"] = no_input
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         try:

@@ -71,7 +71,7 @@ test("los simulacros tienen todas las preguntas con una respuesta marcada y sus 
     assert.ok(preguntas.length >= 38, `${f}: ${preguntas.length} preguntas`);
     for (const p of preguntas) {
       assert.match(p, /^\s*- \[x\]/m, `${f}: sin respuesta correcta → ${p.slice(0, 60)}`);
-      assert.match(p, /📖 \*\*Teoría:\*\*/, `${f}: sin referencia a la teoría → ${p.slice(0, 60)}`);
+      assert.match(p, /📖 \*\*Theory:\*\*/, `${f}: sin referencia a la teoría → ${p.slice(0, 60)}`);
     }
   }
 });

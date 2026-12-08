@@ -15,7 +15,8 @@ Es una plataforma local (y opcionalmente en un VPS) para estudiar un **curso de 
 
 ## Reglas
 
-- **Idioma:** el usuario habla castellano rioplatense (voseo). La interfaz, la documentación, los comentarios del código y los commits van en español. Los identificadores del código pueden ir en inglés o en español; seguí lo que ya hay en cada archivo.
+- **Idioma:** el usuario habla castellano rioplatense (voseo). La interfaz de la app (menú, árbol, panel, diálogos), la documentación, los comentarios del código y los commits van en español. Los identificadores del código pueden ir en inglés o en español; seguí lo que ya hay en cada archivo.
+- **El contenido de estudio va en inglés** (el curso de EPAM se da en inglés): las notas de `contenido/curso` y `contenido/python`, y también los rótulos que se dibujan **dentro** de las notas: cajas (`BOXES` en `render.js`), la ficha (`TIPOS`, `ESTADOS` en `meta.js` y `FICHA_NOMBRES` en `render.js`), preguntas, puntaje y entrevistas (`enhance.js`) y los botones de código (`pyrun.js`). Las **claves** siguen en castellano: los nombres de caja (`::: ejercicio`, `::: solucion`…), las claves y valores de la ficha (`tipo: desafio`, `estado: en curso`) y los fences (```` ```salida ````, `norun`). Al traducir, que suene a inglés natural, no literal.
 - **Commits:** solo cuando el usuario lo pide. Que sean chicos, por funcionalidad, con mensaje descriptivo en español.
 - **Sin dependencias en runtime:**
   - El servidor es Node 24 puro (`node:http`, `node:sqlite`).
@@ -130,7 +131,7 @@ inicio: 2026-12-01    # solo en la ficha del curso: con esto el panel sabe el me
 ```
 
 - **En la vista:** la ficha se dibuja como una tarjeta y en el Markdown se reemplaza por renglones vacíos, para no correr los números de renglón del editor.
-- **En el panel:** cuentan las notas con `tipo`, salvo `modulo`. `inicio` está en la ficha de la raíz "Curso de Python e IA (EPAM)" y también en la de "Guía: el curso de Python e IA" (las dos con la misma fecha).
+- **En el panel:** cuentan las notas con `tipo`, salvo `modulo`. `inicio` está en la ficha de la raíz "Python and AI Course (EPAM)" y también en la de "Guía: el curso de Python e IA" (las dos con la misma fecha).
 
 ### Cajas `:::`
 
@@ -143,14 +144,17 @@ inicio: 2026-12-01    # solo en la ficha del curso: con esto el panel sabe el me
 **Es privado: no está en git** (ver "Datos privados" más arriba). Lo que sigue describe lo que hay en la carpeta de cada PC. Es el material de estudio, armado a partir del **preguntero de los simulacros del examen de ingreso a EPAM** (77 preguntas). El preguntero es un HTML del usuario que vive fuera del repo, en `OneDrive\PASANTIA\Python\`.
 
 - **`cargar.mjs`** arma el árbol por la API:
-  - La raíz es "Curso de Python e IA (EPAM)". Adentro van:
+  - La raíz es "Python and AI Course (EPAM)". Adentro van:
     - mapa y vocabulario;
     - el apunte de `contenido/python/`;
     - práctica, simulacros, mini proyectos, IA y herramientas.
   - Al recargar, **conserva `estado`, `nota` y `horas` de las fichas** por título.
   - Borra la raíz suelta "Python (EPAM)" si la había.
-  - "Trabajo en EPAM" es del usuario: se crea solo si no existe y nunca se toca.
+  - "Working at EPAM" es del usuario: se crea solo si no existe y nunca se toca.
+  - Si encuentra la versión vieja en castellano (raíz "Curso de Python e IA (EPAM)"), la reemplaza y pasa el avance de las fichas a los títulos en inglés con `contenido/_original-es/glosario-en.json`.
 - **`generar-simulacros.mjs`** arma las notas 21 y 22 desde el preguntero. Cada pregunta lleva links a la sección exacta del apunte, del vocabulario y de la práctica. Las reglas están en `RULES` y `TOPIC`: **si se cambia un título o una sección enlazada, hay que cambiarlo ahí**.
+  - El preguntero está en castellano; el texto en inglés de cada pregunta (enunciado, explicación, opciones y tema, por índice) está en **`contenido/curso/simulacros-en.json`**. Si el preguntero suma preguntas, el script avisa cuáles faltan traducir.
+- **`contenido/_original-es/`** guarda la versión en castellano del curso y del apunte (2026-12-08), el glosario de títulos y secciones (`glosario-en.json`) y `traducir-links.mjs`, que pasó los `[[links]]` a inglés. Las carpetas de `contenido/` que empiezan con `_` no las recorren las pruebas.
 - **`test/curso.test.js`** controla:
   - que todo `[[Título#Sección]]` exista;
   - que no se repitan títulos;
@@ -158,7 +162,7 @@ inicio: 2026-12-01    # solo en la ficha del curso: con esto el panel sabe el me
   - los simulacros.
 - **Código de las notas:**
   - Los bloques ````python```` usan solo la biblioteca estándar, porque Pyodide todavía no trae numpy.
-  - Los que necesitan librerías, pytest o APIs van como ````python norun 🖥 En tu compu```` (sin botón ▶).
+  - Los que necesitan librerías, pytest o APIs van como ````python norun 🖥 On your computer```` (sin botón ▶).
   - Las salidas esperadas van en ````salida````.
   - Todo el código de las soluciones se comprobó con Python 3.15 y con Pyodide (3.14).
 - **Ojo con `data/`:** si esta carpeta se usa también con la rama `main`, `data/matematica.db` es la base de la app de **matemática**. No cargar el curso ahí sin mirar. En `C:\PROYECTOS\estudiar-basicas`, el curso vive en una base aparte, **`data/desarrollo/`**, y la app se arranca con `DATA_DIR=data/desarrollo node server.js` (en PowerShell: `$env:DATA_DIR="data/desarrollo"; node server.js`). No se usa `.env` para esto porque lo leería también la app de matemática. Para pruebas descartables: `DATA_DIR=<carpeta temporal> PORT=8093 node server.js`.
@@ -194,5 +198,5 @@ inicio: 2026-12-01    # solo en la ficha del curso: con esto el panel sabe el me
 ## Después
 
 - **Deploy:** adaptar `deploy/` y `DEPLOY.md`, que siguen siendo los de estudiar-basicas. Hay que cambiar el nombre del servicio, el usuario, la carpeta y el puerto (8092).
-- **Material del programa de EPAM:** cuando llegue, sumarlo como notas nuevas en `contenido/curso/notas/` (y en el `CURSO` de `cargar.mjs`) o, si es del usuario, debajo de "Trabajo en EPAM".
+- **Material del programa de EPAM:** cuando llegue, sumarlo como notas nuevas en `contenido/curso/notas/` (y en el `CURSO` de `cargar.mjs`) o, si es del usuario, debajo de "Working at EPAM". En inglés, como el resto del contenido.
 - **Grabaciones de las entrevistas:** hoy quedan solo en el navegador. Si el usuario quiere guardarlas, `/api/media` tendría que aceptar audio (`audio/webm`).

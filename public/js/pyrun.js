@@ -74,9 +74,9 @@ function setup(fig) {
   const original = src.textContent;
   const tools = document.createElement("span");
   tools.className = "py-tools";
-  const edit = button("Editar", "Modificar el código para probar (Ctrl+Enter ejecuta)", "py-btn");
-  const reset = button("Restaurar", "Volver al código original", "py-btn");
-  const run = button("▶ Ejecutar", "Ejecutar el código (Ctrl+Enter si lo estás editando)", "py-btn py-run");
+  const edit = button("Edit", "Change the code to try things out (Ctrl+Enter runs it)", "py-btn");
+  const reset = button("Reset", "Go back to the original code", "py-btn");
+  const run = button("▶ Run", "Run the code (Ctrl+Enter while editing)", "py-btn py-run");
   reset.hidden = true;
   tools.append(edit, reset, run);
   cap.append(tools);
@@ -125,7 +125,7 @@ function setup(fig) {
     pre.after(ta);
     fit();
     ta.focus();
-    edit.textContent = "Listo";
+    edit.textContent = "Done";
     fig.classList.add("is-editing");
   };
 
@@ -135,7 +135,7 @@ function setup(fig) {
     setCode(ta.value);
     ta.remove();
     fig.querySelector(":scope > pre:not(.code-src)").hidden = false;
-    edit.textContent = "Editar";
+    edit.textContent = "Edit";
     fig.classList.remove("is-editing");
   };
 
@@ -156,12 +156,12 @@ function setup(fig) {
     if (run.disabled) return;
     run.disabled = true;
     run.textContent = "Ejecutando…";
-    if (!booted) show("is-wait", "Cargando Python… (la primera vez tarda unos segundos)", "Salida");
+    if (!booted) show("is-wait", "Loading Python… (the first time takes a few seconds)", "Output");
     const res = await runPython(current());
     run.disabled = false;
-    run.textContent = "▶ Ejecutar";
-    if (res.timeout) return show("is-error", `Se cortó: tardó más de ${TIMEOUT_MS / 1000} s (¿un bucle infinito?).`, "Salida");
-    if (res.fatal) return show("is-error", res.fatal, "Salida");
+    run.textContent = "▶ Run";
+    if (res.timeout) return show("is-error", `Stopped: it took longer than ${TIMEOUT_MS / 1000} s (an infinite loop?).`, "Output");
+    if (res.fatal) return show("is-error", res.fatal, "Output");
     booted = true;
     const parts = [];
     if (res.out) parts.push(document.createTextNode(res.out));
@@ -171,8 +171,8 @@ function setup(fig) {
       e.textContent = res.err;
       parts.push(e);
     }
-    if (!parts.length) parts.push(Object.assign(document.createElement("span"), { className: "py-empty", textContent: "(no imprimió nada)" }));
-    show(res.err ? "has-error" : "", parts, `Salida · Python ${res.version} · ${res.ms} ms`);
+    if (!parts.length) parts.push(Object.assign(document.createElement("span"), { className: "py-empty", textContent: "(nothing was printed)" }));
+    show(res.err ? "has-error" : "", parts, `Output · Python ${res.version} · ${res.ms} ms`);
   };
 
   edit.addEventListener("click", () => (fig.classList.contains("is-editing") ? stopEdit() : startEdit()));

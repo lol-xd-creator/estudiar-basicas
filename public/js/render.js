@@ -179,35 +179,35 @@ md.renderer.rules.texref = (tokens, idx, _o, env) => {
 
 // [clase, nombre, ¿numerada?, estilo del título]
 const BOXES = {
-  teorema: ["thm", "Teorema", true], lema: ["thm", "Lema", true],
-  proposicion: ["thm", "Proposición", true], corolario: ["thm", "Corolario", true],
-  definicion: ["def", "Definición", true],
-  ley: ["thm", "Ley", false], leyes: ["thm", "Leyes", false],
-  propiedad: ["prop", "Propiedad", false], propiedades: ["prop", "Propiedades", false],
-  demostracion: ["proof", "Demostración", false], prueba: ["proof", "Demostración", false],
+  teorema: ["thm", "Theorem", true], lema: ["thm", "Lemma", true],
+  proposicion: ["thm", "Proposition", true], corolario: ["thm", "Corollary", true],
+  definicion: ["def", "Definition", true],
+  ley: ["thm", "Law", false], leyes: ["thm", "Laws", false],
+  propiedad: ["prop", "Property", false], propiedades: ["prop", "Properties", false],
+  demostracion: ["proof", "Proof", false], prueba: ["proof", "Proof", false],
   idea: ["idea", "Idea", false],
-  observacion: ["note", "Observación", false], nota: ["note", "Nota", false],
-  ejemplo: ["example", "Ejemplo", true], ejercicio: ["exercise", "Ejercicio", true],
-  pregunta: ["question", "Pregunta", true],
-  solucion: ["details", "Solución", false], respuesta: ["details", "Respuesta", false], detalle: ["details", "Ver más", false],
-  claves: ["key", "Claves", false], clave: ["key", "Clave", false],
+  observacion: ["note", "Note", false], nota: ["note", "Note", false],
+  ejemplo: ["example", "Example", true], ejercicio: ["exercise", "Exercise", true],
+  pregunta: ["question", "Question", true],
+  solucion: ["details", "Solution", false], respuesta: ["details", "Answer", false], detalle: ["details", "Show more", false],
+  claves: ["key", "Key Points", false], clave: ["key", "Key Point", false],
   resultado: ["result", "", false], formula: ["result", "", false],
-  ojo: ["warning", "Ojo", false], cuidado: ["warning", "Cuidado", false],
+  ojo: ["warning", "Watch Out", false], cuidado: ["warning", "Careful", false],
   tip: ["tip", "Tip", false],
-  aclaracion: ["aside", "Aclaración fuera del apunte", false],
-  ppt: ["ppt", "En las PPT", false],
-  libro: ["details", "Ampliación del libro (no está en las PPT)", false],
+  aclaracion: ["aside", "Side Note", false],
+  ppt: ["ppt", "In the Slides", false],
+  libro: ["details", "From the Book (not in the slides)", false],
   pasos: ["pasos", "", false],
   // Curso de Python e IA
-  desafio: ["challenge", "Desafío", true], reto: ["challenge", "Desafío", true],
-  pista: ["details", "Pista", false],
-  entrevista: ["interview", "Entrevista", true],
-  criterios: ["criteria", "Criterios", false], checklist: ["criteria", "Checklist", false], rubrica: ["criteria", "Rúbrica", false],
-  objetivo: ["goal", "Objetivo", false], objetivos: ["goal", "Objetivos", false],
-  decision: ["decision", "Decisión técnica", true],
-  entregable: ["deliverable", "Entregable", false], entregables: ["deliverable", "Entregables", false],
-  aprendizaje: ["learned", "Lo que aprendí", false], aprendizajes: ["learned", "Lo que aprendí", false],
-  problema: ["warning", "Problema", false], bug: ["warning", "Bug", false],
+  desafio: ["challenge", "Challenge", true], reto: ["challenge", "Challenge", true],
+  pista: ["details", "Hint", false],
+  entrevista: ["interview", "Interview", true],
+  criterios: ["criteria", "Criteria", false], checklist: ["criteria", "Checklist", false], rubrica: ["criteria", "Rubric", false],
+  objetivo: ["goal", "Goal", false], objetivos: ["goal", "Goals", false],
+  decision: ["decision", "Technical Decision", true],
+  entregable: ["deliverable", "Deliverable", false], entregables: ["deliverable", "Deliverables", false],
+  aprendizaje: ["learned", "What I Learned", false], aprendizajes: ["learned", "What I Learned", false],
+  problema: ["warning", "Problem", false], bug: ["warning", "Bug", false],
 };
 const THM_LIKE = new Set(["thm", "def", "prop"]);
 const normKind = (w) => w.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -316,7 +316,7 @@ md.renderer.rules.box_open = (tokens, idx, _o, env) => {
 md.renderer.rules.box_close = (tokens, idx) => {
   const cls = BOXES[tokens[idx].meta.kind][0];
   if (cls === "details") return "</div></details>\n";
-  if (cls === "proof") return `</div><div class="qed" aria-label="Fin de la demostración">∎</div></div>\n`;
+  if (cls === "proof") return `</div><div class="qed" aria-label="End of proof">∎</div></div>\n`;
   return "</div></div>\n";
 };
 
@@ -496,7 +496,7 @@ function codeFigure(t, lang, code) {
   const title = words.filter((w) => !STATIC_FLAG.test(normKind(w))).join(" ");
   const kind = PYTHON.has(lang) ? "python" : REPL.has(lang) ? "repl" : "salida";
   const body = kind === "python" ? highlightPython(code) : kind === "repl" ? highlightRepl(code) : plainLines(code);
-  const langName = { python: "Python", repl: "Consola de Python", salida: "Salida" }[kind];
+  const langName = { python: "Python", repl: "Python console", salida: "Output" }[kind];
   const head =
     `<figcaption>${title ? `<span class="code-title">${esc(title)}</span>` : ""}` +
     `<span class="code-lang">${langName}</span></figcaption>`;
@@ -675,7 +675,7 @@ export function renderNote(src) {
 // ---------- ficha de la nota ----------
 
 const FICHA_CAMPOS = ["mes", "semana", "entrega", "horas", "nota", "repo", "demo", "stack"];
-const FICHA_NOMBRES = { mes: "Mes", semana: "Semana", entrega: "Entrega", horas: "Horas", nota: "Nota", repo: "Repo", demo: "Demo", stack: "Stack" };
+const FICHA_NOMBRES = { mes: "Month", semana: "Week", entrega: "Due", horas: "Hours", nota: "Score", repo: "Repo", demo: "Demo", stack: "Stack" };
 
 function fichaHTML(meta) {
   const tipo = TIPOS[meta.tipo];

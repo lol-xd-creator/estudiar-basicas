@@ -54,14 +54,14 @@ function setupQuestion(box) {
   foot.className = "q-foot";
   const verdict = document.createElement("span");
   verdict.className = "q-verdict";
-  const check = button("Comprobar", "Ver si las opciones marcadas son las correctas");
-  const retry = button("Reintentar", "Borrar la respuesta y volver a intentar");
+  const check = button("Check", "See whether the selected options are correct");
+  const retry = button("Retry", "Clear the answer and try again");
   check.hidden = !multi;
   retry.hidden = true;
   if (multi) {
     const hint = document.createElement("span");
     hint.className = "q-hint";
-    hint.textContent = "Puede haber más de una correcta.";
+    hint.textContent = "There may be more than one correct answer.";
     foot.append(hint);
   }
   foot.append(verdict, check, retry);
@@ -83,7 +83,7 @@ function setupQuestion(box) {
       li.tabIndex = -1;
     }
     const letters = opts.map((li, k) => (li.dataset.correct === "1" ? String.fromCharCode(65 + k) : "")).filter(Boolean);
-    verdict.textContent = ok ? "✓ Correcto" : `✗ Incorrecto: ${letters.length > 1 ? "eran la " + letters.join(", la ") : "era la " + letters[0]}`;
+    verdict.textContent = ok ? "✓ Correct" : `✗ Wrong: the answer ${letters.length > 1 ? "was " + letters.join(", ") : "was " + letters[0]}`;
     verdict.className = "q-verdict " + (ok ? "is-ok" : "is-bad");
     check.hidden = true;
     retry.hidden = false;
@@ -159,10 +159,10 @@ function scoreBar(root, qs) {
     const ok = done.filter((q) => q.dataset.ok === "1").length;
     const pct = qs.length ? ok / qs.length : 0;
     bar.innerHTML =
-      `<span class="qs-label">Puntaje</span>` +
+      `<span class="qs-label">Score</span>` +
       `<span class="qs-track"><span class="qs-fill" style="width:${(pct * 100).toFixed(1)}%"></span></span>` +
-      `<span class="qs-num"><b>${ok}</b> / ${qs.length} bien · ${done.length} respondidas</span>` +
-      (done.length === qs.length ? `<span class="qs-grade">Nota: <b>${(pct * 10).toFixed(1).replace(".0", "")}</b></span>` : "");
+      `<span class="qs-num"><b>${ok}</b> / ${qs.length} right · ${done.length} answered</span>` +
+      (done.length === qs.length ? `<span class="qs-grade">Grade: <b>${(pct * 10).toFixed(1).replace(".0", "")}</b></span>` : "");
   };
   update();
   root.addEventListener("q-change", update);
@@ -191,11 +191,11 @@ function setupInterview(box) {
   if (!question) question = box.querySelector(":scope > .box-body > p")?.textContent ?? "";
   const bar = document.createElement("div");
   bar.className = "iv-bar";
-  const speak = button("🔊 Escuchar", "Leer la pregunta en voz alta");
-  const clock = button("⏱ Responder", "Arrancar el cronómetro");
+  const speak = button("🔊 Listen", "Read the question out loud");
+  const clock = button("⏱ Answer", "Start the timer");
   const time = document.createElement("span");
   time.className = "iv-time";
-  const rec = button("🎙 Grabar", "Grabar tu respuesta (queda solo en este navegador)");
+  const rec = button("🎙 Record", "Record your answer (it stays in this browser only)");
   bar.append(speak, clock, time, rec);
   box.querySelector(":scope > .box-body").prepend(bar);
 
@@ -205,8 +205,12 @@ function setupInterview(box) {
     if (s.speaking) return s.cancel();
     const u = new SpeechSynthesisUtterance(question);
     const voices = s.getVoices();
-    u.voice = voices.find((v) => /^es-(AR|419|MX|US)/i.test(v.lang)) || voices.find((v) => /^es/i.test(v.lang)) || null;
-    u.lang = u.voice?.lang || "es-AR";
+    // Las preguntas del curso están en inglés; si el texto es castellano, voz en castellano.
+    const es = /[¿¡áéíóúñ]/i.test(question);
+    u.voice = es
+      ? voices.find((v) => /^es-(AR|419|MX|US)/i.test(v.lang)) || voices.find((v) => /^es/i.test(v.lang)) || null
+      : voices.find((v) => /^en-US/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang)) || null;
+    u.lang = u.voice?.lang || (es ? "es-AR" : "en-US");
     s.speak(u);
   });
 
@@ -222,13 +226,13 @@ function setupInterview(box) {
     if (timer) {
       clearInterval(timer);
       timer = 0;
-      clock.textContent = "⏱ De nuevo";
+      clock.textContent = "⏱ Again";
       return;
     }
     start = Date.now();
     tick();
     timer = setInterval(tick, 250);
-    clock.textContent = "■ Terminé";
+    clock.textContent = "■ Done";
   });
 
   let recorder = null;
@@ -239,7 +243,7 @@ function setupInterview(box) {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      rec.textContent = "🎙 Sin micrófono";
+      rec.textContent = "🎙 No microphone";
       return;
     }
     const chunks = [];
@@ -248,7 +252,7 @@ function setupInterview(box) {
     recorder.onstop = () => {
       stream.getTracks().forEach((t) => t.stop());
       recorder = null;
-      rec.textContent = "🎙 Grabar otra";
+      rec.textContent = "🎙 Record again";
       rec.classList.remove("is-rec");
       const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
       const url = URL.createObjectURL(blob);
@@ -260,13 +264,13 @@ function setupInterview(box) {
       audio.src = url;
       const dl = document.createElement("a");
       dl.href = url;
-      dl.download = "respuesta-entrevista.webm";
-      dl.textContent = "Descargar";
+      dl.download = "interview-answer.webm";
+      dl.textContent = "Download";
       take.append(audio, dl);
       bar.after(take);
     };
     recorder.start();
-    rec.textContent = "■ Parar";
+    rec.textContent = "■ Stop";
     rec.classList.add("is-rec");
     if (!timer) clock.click();
   });
@@ -325,18 +329,18 @@ function setupChecklist(box) {
 function setupCopy(fig) {
   const cap = fig.querySelector(":scope > figcaption");
   if (!cap || cap.querySelector(".copy")) return;
-  const btn = button("Copiar", "Copiar el código");
+  const btn = button("Copy", "Copy the code");
   btn.className = "copy";
   btn.addEventListener("click", async () => {
     const editor = fig.querySelector(":scope > textarea.code-editor");
     const text = editor ? editor.value : fig.querySelector(":scope > .code-src")?.textContent ?? fig.querySelector("pre")?.textContent ?? "";
     try {
       await navigator.clipboard.writeText(text);
-      btn.textContent = "Copiado ✓";
+      btn.textContent = "Copied ✓";
     } catch {
-      btn.textContent = "No se pudo";
+      btn.textContent = "Couldn't copy";
     }
-    setTimeout(() => (btn.textContent = "Copiar"), 1400);
+    setTimeout(() => (btn.textContent = "Copy"), 1400);
   });
   cap.append(btn);
 }
@@ -350,9 +354,9 @@ function setupProof(proof, steps = true) {
   if (!head) return;
   const tools = document.createElement("span");
   tools.className = "proof-tools";
-  const foldBtn = button("Plegar", "Plegar o desplegar");
+  const foldBtn = button("Fold", "Fold or unfold");
   if (steps) {
-    const stepBtn = button("Paso a paso", "Ir mostrando un paso por vez (→ / espacio)");
+    const stepBtn = button("Step by step", "Show one step at a time (→ / space)");
     tools.append(stepBtn);
     stepBtn.addEventListener("click", () => (proof.classList.contains("is-stepping") ? stopSteps(proof) : startSteps(proof)));
   }
@@ -360,7 +364,7 @@ function setupProof(proof, steps = true) {
   head.append(tools);
   foldBtn.addEventListener("click", () => {
     const folded = proof.classList.toggle("is-folded");
-    foldBtn.textContent = folded ? "Desplegar" : "Plegar";
+    foldBtn.textContent = folded ? "Unfold" : "Fold";
     if (folded) stopSteps(proof);
   });
 }
@@ -392,18 +396,18 @@ function startSteps(proof) {
   proof.classList.add("is-stepping");
   const bar = document.createElement("div");
   bar.className = "step-bar";
-  const prev = button("◀", "Paso anterior (←)");
+  const prev = button("◀", "Previous step (←)");
   const count = document.createElement("span");
   count.className = "step-count";
-  const next = button("Siguiente ▶", "Paso siguiente (→ o espacio)");
-  const all = button("Ver todo", "Mostrar la demostración completa (Esc)");
+  const next = button("Next ▶", "Next step (→ or space)");
+  const all = button("Show all", "Show the whole proof (Esc)");
   bar.append(prev, count, next, all);
   proof.append(bar);
   proof._steps = { list: units(proof), i: 0, count, prev, next };
   prev.addEventListener("click", () => go(proof, -1));
   next.addEventListener("click", () => go(proof, 1));
   all.addEventListener("click", () => stopSteps(proof));
-  proof.querySelector(".proof-tools button").textContent = "Ver todo";
+  proof.querySelector(".proof-tools button").textContent = "Show all";
   active = proof;
   go(proof, 0);
 }
@@ -413,7 +417,7 @@ function stopSteps(proof) {
   proof.classList.remove("is-stepping");
   proof.querySelector(":scope > .step-bar")?.remove();
   for (const u of proof._steps?.list || []) u.classList.remove("step-hidden", "step-current");
-  proof.querySelector(".proof-tools button").textContent = "Paso a paso";
+  proof.querySelector(".proof-tools button").textContent = "Step by step";
   if (active === proof) active = null;
 }
 
@@ -426,7 +430,7 @@ function go(proof, delta) {
   });
   const last = s.i === s.list.length - 1;
   proof.classList.toggle("is-last-step", last);
-  s.count.textContent = `Paso ${s.i + 1} de ${s.list.length}`;
+  s.count.textContent = `Step ${s.i + 1} of ${s.list.length}`;
   s.prev.disabled = s.i === 0;
   s.next.disabled = last;
   active = proof;

@@ -38,11 +38,11 @@ test("```math se numera y se cita como $$", () => {
 test("teoremas numerados, H) / T) y referencias", () => {
   const src = "::: teorema Fubini {#fub}\nH) $f$ integrable\nT) vale\n:::\n\n::: teorema\nOtro\n:::\n\n" + R`Ver \ref{fub}.`;
   const { html, headings } = renderNote(src);
-  assert.match(html, /Teorema 1<\/span> <span class="box-name">\(Fubini\)/);
-  assert.match(html, /Teorema 2</);
+  assert.match(html, /Theorem 1<\/span> <span class="box-name">\(Fubini\)/);
+  assert.match(html, /Theorem 2</);
   assert.match(html, /<p[^>]*class="ht ht-h"/);
   assert.match(html, /<p[^>]*class="ht ht-t">vale/);
-  assert.match(html, /class="ref"[^>]*>Teorema 1</);
+  assert.match(html, /class="ref"[^>]*>Theorem 1</);
   assert.equal(headings.filter((h) => h.level === 4).length, 2);
 });
 
@@ -114,10 +114,10 @@ test("bloques de Python: colores, renglones y fuente para ejecutar", async () =>
 
 test("preguntas de opción múltiple", () => {
   const { html, headings } = renderNote("::: pregunta ¿Qué imprime?\n- [ ] 1\n- [x] 2\n::: solucion\nPorque sí.\n:::\n:::");
-  assert.match(html, /<div class="box question" id="pregunta-1"/);
+  assert.match(html, /<div class="box question" id="question-1"/);
   assert.match(html, /<li>\[x\] 2<\/li>/);
   assert.match(html, /<details class="box details"/);
-  assert.equal(headings[0].text, "Pregunta 1. ¿Qué imprime?");
+  assert.equal(headings[0].text, "Question 1. ¿Qué imprime?");
 });
 
 test("links a una sección de otra nota", () => {
