@@ -197,7 +197,7 @@ export async function downloadMap(onProgress = () => {}, selected = null) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Estudiar desarrollo · mapa completo</title>
+<title>PVT · mapa completo</title>
 <script>try{var t=localStorage.getItem("matematica.export.theme");if(t==="noche"||t==="dia"||t==="neon")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>${css}
 ${EXTRA_CSS}</style>
@@ -206,7 +206,7 @@ ${EXTRA_CSS}</style>
 <div class="app" id="app">
   <aside class="side" aria-label="Mapa">
     <header class="side-head">
-      <span class="brand"><span class="brand-mark">&lt;/&gt;</span> Estudiar desarrollo</span>
+      <span class="brand" title="Programa de visualización de texto"><span class="brand-mark">¶</span> PVT</span>
       <div class="theme-toggle" role="group" aria-label="Tema">
         <button type="button" data-theme-set="dia" title="Día">☀</button>
         <button type="button" data-theme-set="noche" title="Noche">☾</button>
@@ -320,7 +320,7 @@ function RUNTIME(first) {
       if (li.dataset.id !== id) setOpen(li, true);
     }
     $("#view").scrollTop = 0;
-    document.title = sec.querySelector(".doc-title").textContent + " · Estudiar desarrollo";
+    document.title = sec.querySelector(".doc-title").textContent + " · PVT";
     if (window.__mountPlots) window.__mountPlots(sec);
   }
   window.addEventListener("hashchange", show);

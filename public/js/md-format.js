@@ -92,6 +92,7 @@ const BLOCKS = {
   decision: "::: decision ¦Qué se decidió¦\n**Contexto:** …\n\n**Opciones:** …\n\n**Elegí:** … porque …\n\n**Consecuencias:** …\n:::\n",
   entregable: "::: entregable\n- ¦Repo con README¦\n- Demo / capturas\n:::\n",
   aprendizaje: "::: aprendizaje\n¦Qué aprendiste y qué harías distinto.¦\n:::\n",
+  lectura: "::: lectura ¦Title¦\nShe [was walking]{past-continuous} home when it [started]{past-simple} to rain. [If I [had known]{past-perfect}, I [would have taken]{modal} an umbrella]{third-conditional: a regret about the past}.\n:::\n",
   problema: "::: problema ¦Qué falló¦\n**Síntoma:** …\n\n**Causa:** …\n\n**Arreglo:** …\n:::\n",
   plot2d:
     "```grafico\ntitulo: ¦Región $D$¦\ny = 5 - x^2\ny = -1 - x\n-1 - x <= y <= 5 - x^2 ; \"$D$\"\n```\n",

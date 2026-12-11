@@ -16,6 +16,269 @@ export function enhance(root) {
   setupScore(root);
   for (const box of root.querySelectorAll(".box.interview")) setupInterview(box);
   for (const box of root.querySelectorAll(".box.criteria")) setupChecklist(box);
+  root.querySelectorAll(".box.reading").forEach((box, i) => setupReading(box, i));
+}
+
+// ---------- lectura con gramática (::: lectura) ----------
+
+// Arriba, los filtros por categoría (y por etiqueta); al costado, la ficha
+// técnica de lo que está bajo el mouse (o fijado con un clic). Los datos de
+// las etiquetas vienen en <script class="gr-data"> (ver render.js).
+function setupReading(box, index) {
+  if (box.dataset.ready) return;
+  const body = box.querySelector(":scope > .box-body");
+  const dataEl = body?.querySelector(":scope > script.gr-data");
+  if (!body || !dataEl) return;
+  box.dataset.ready = "1";
+  let data;
+  try {
+    data = JSON.parse(dataEl.textContent);
+  } catch {
+    return;
+  }
+  const spans = [...body.querySelectorAll(".gr")];
+  for (const s of spans) {
+    s.removeAttribute("title"); // la explicación va en el panel, no en el tooltip
+  }
+  const tagsOf = (s) => (s.dataset.g || "").split(" ").filter(Boolean);
+  const info = (id) => data.tags[id] ?? { cat: "other", name: id, form: "", use: "", signals: "", example: "" };
+
+  // Cuántas veces aparece cada etiqueta, para los filtros.
+  const count = new Map();
+  for (const s of spans) for (const t of tagsOf(s)) count.set(t, (count.get(t) || 0) + 1);
+  const byCat = new Map();
+  for (const t of count.keys()) {
+    const c = info(t).cat;
+    if (!byCat.has(c)) byCat.set(c, []);
+    byCat.get(c).push(t);
+  }
+  const cats = (data.order || []).filter((c) => byCat.has(c));
+
+  // ---- estado de los filtros (se recuerda por nota y por caja) ----
+  const key = `pvt.gram.${location.hash}.${index}`;
+  let off = new Set();
+  try {
+    off = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+  } catch {}
+  const save = () => {
+    try {
+      localStorage.setItem(key, JSON.stringify([...off]));
+    } catch {}
+  };
+
+  // ---- armado: filtros arriba, texto y panel en dos columnas ----
+  const bar = el("div", "rd-filters");
+  bar.setAttribute("role", "toolbar");
+  bar.setAttribute("aria-label", "Grammar filters");
+  const row = el("div", "rd-cats");
+  const allBtn = button("All", "Show every highlight");
+  const noneBtn = button("None", "Plain text: hide every highlight");
+  allBtn.classList.add("rd-all");
+  noneBtn.classList.add("rd-all");
+  row.append(allBtn, noneBtn);
+  const catBtns = new Map();
+  for (const c of cats) {
+    const b = button("", `${data.cats[c]?.name ?? c}: ${data.cats[c]?.channel ?? ""}`);
+    b.className = "rd-chip";
+    b.dataset.cat = c;
+    const n = byCat.get(c).reduce((a, t) => a + count.get(t), 0);
+    b.append(sample(c, "Aa"), el("span", "rd-chip-name", data.cats[c]?.name ?? c), el("span", "rd-chip-n", String(n)));
+    catBtns.set(c, b);
+    row.append(b);
+  }
+  bar.append(row);
+  // Segunda fila: las etiquetas de cada categoría, para filtrar más fino.
+  const tagRow = el("div", "rd-tags");
+  const tagBtns = new Map();
+  for (const c of cats) {
+    for (const t of byCat.get(c)) {
+      const b = button("", info(t).name);
+      b.className = "rd-tag";
+      b.dataset.tag = t;
+      b.append(sample(c, "", t), el("span", "", info(t).name), el("span", "rd-chip-n", String(count.get(t))));
+      tagBtns.set(t, b);
+      tagRow.append(b);
+    }
+  }
+  const more = button("Tags ▾", "Show or hide the filters by tag");
+  more.className = "rd-more";
+  row.append(more);
+  tagRow.hidden = true;
+  more.addEventListener("click", () => {
+    tagRow.hidden = !tagRow.hidden;
+    more.textContent = tagRow.hidden ? "Tags ▾" : "Tags ▴";
+  });
+  bar.append(tagRow);
+
+  const text = el("div", "rd-text");
+  for (const n of [...body.childNodes]) if (n !== dataEl) text.append(n);
+  const aside = el("aside", "rd-aside");
+  aside.setAttribute("aria-live", "polite");
+  const grid = el("div", "rd-grid");
+  grid.append(text, aside);
+  body.prepend(bar);
+  body.insertBefore(grid, dataEl);
+
+  // ---- aplicar los filtros ----
+  const apply = () => {
+    for (const s of spans) {
+      const on = tagsOf(s).filter((t) => !off.has(t));
+      for (const c of [...s.classList]) if (c.startsWith("c-")) s.classList.remove(c);
+      for (const t of on) s.classList.add("c-" + info(t).cat);
+      s.classList.toggle("is-off", !on.length);
+      if (on.length) s.tabIndex = 0;
+      else s.removeAttribute("tabindex");
+    }
+    for (const [c, b] of catBtns) {
+      const tags = byCat.get(c);
+      const shown = tags.filter((t) => !off.has(t)).length;
+      b.setAttribute("aria-pressed", shown ? "true" : "false");
+      b.classList.toggle("is-partial", shown > 0 && shown < tags.length);
+    }
+    for (const [t, b] of tagBtns) b.setAttribute("aria-pressed", off.has(t) ? "false" : "true");
+    if (pinned?.classList.contains("is-off")) unpin();
+    else if (!pinned && !current) placeholder(); // la leyenda sigue a los filtros
+    save();
+  };
+  allBtn.addEventListener("click", () => {
+    off.clear();
+    apply();
+  });
+  noneBtn.addEventListener("click", () => {
+    off = new Set(count.keys());
+    apply();
+  });
+  for (const [c, b] of catBtns) {
+    b.addEventListener("click", (e) => {
+      const tags = byCat.get(c);
+      if (e.altKey || e.ctrlKey || e.metaKey) {
+        // Ctrl+clic: solo esta categoría.
+        off = new Set([...count.keys()].filter((t) => !tags.includes(t)));
+      } else {
+        const anyOn = tags.some((t) => !off.has(t));
+        for (const t of tags) anyOn ? off.add(t) : off.delete(t);
+      }
+      apply();
+    });
+  }
+  for (const [t, b] of tagBtns) {
+    b.addEventListener("click", (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) off = new Set([...count.keys()].filter((x) => x !== t));
+      else off.has(t) ? off.delete(t) : off.add(t);
+      apply();
+    });
+  }
+
+  // ---- panel con la información ----
+  let pinned = null;
+  let current = null;
+  const placeholder = () => {
+    aside.replaceChildren(
+      el("p", "rd-hint", "Hover over a highlighted phrase to see its grammar. Click to pin it; Esc to let it go."),
+      legend(),
+    );
+  };
+  // La leyenda: qué canal visual usa cada categoría presente.
+  const legend = () => {
+    const ul = el("ul", "rd-legend");
+    for (const c of cats.filter((c) => byCat.get(c).some((t) => !off.has(t)))) {
+      const li = el("li");
+      li.append(sample(c, "Aa"), el("span", "", data.cats[c]?.name ?? c), el("span", "rd-legend-ch", data.cats[c]?.channel ?? ""));
+      ul.append(li);
+    }
+    return ul;
+  };
+  const show = (span) => {
+    if (span === current) return;
+    current = span;
+    for (const s of box.querySelectorAll(".gr.is-current")) s.classList.remove("is-current");
+    if (!span) return placeholder();
+    // La marca y las que la contienen (por ejemplo, el tiempo verbal dentro del condicional).
+    const chain = [];
+    for (let s = span; s && s !== text; s = s.parentElement) if (s.classList?.contains("gr") && !s.classList.contains("is-off")) chain.push(s);
+    span.classList.add("is-current");
+    const cards = chain.map((s, i) => card(s, i > 0));
+    if (pinned) cards.unshift(el("p", "rd-pinned", "📌 Pinned · Esc or click again to unpin"));
+    aside.replaceChildren(...cards);
+  };
+  const card = (s, outer) => {
+    const wrap = el("section", "rd-card" + (outer ? " is-outer" : ""));
+    if (outer) wrap.append(el("p", "rd-inside", "Inside:"));
+    const phrase = s.textContent.replace(/\s+/g, " ").trim();
+    wrap.append(el("blockquote", "rd-phrase", phrase.length > 140 ? phrase.slice(0, 137) + "…" : phrase));
+    for (const t of tagsOf(s).filter((t) => !off.has(t))) {
+      const i = info(t);
+      const head = el("div", "rd-card-head");
+      head.append(sample(i.cat, "", t), el("strong", "", i.name), el("span", "rd-card-cat", data.cats[i.cat]?.name ?? ""));
+      wrap.append(head);
+      if (outer) continue; // de las que contienen, alcanza con el nombre
+      const dl = el("dl", "rd-dl");
+      for (const [k, v] of [["Form", i.form], ["Use", i.use], ["Signal words", i.signals], ["Example", i.example]]) {
+        if (!v) continue;
+        dl.append(el("dt", "", k), el("dd", k === "Example" ? "rd-ex" : "", v));
+      }
+      if (dl.children.length) wrap.append(dl);
+    }
+    if (s.dataset.n) wrap.append(el("p", "rd-note", s.dataset.n));
+    return wrap;
+  };
+  const unpin = () => {
+    pinned?.classList.remove("is-pinned");
+    pinned = null;
+    current = null;
+    show(null);
+  };
+  const target = (e) => {
+    const s = e.target.closest?.(".gr");
+    return s && text.contains(s) && !s.classList.contains("is-off") ? s : null;
+  };
+  text.addEventListener("mouseover", (e) => {
+    if (!pinned) show(target(e));
+  });
+  text.addEventListener("mouseleave", () => {
+    if (!pinned) show(null);
+  });
+  text.addEventListener("focusin", (e) => {
+    const s = target(e);
+    if (s && !pinned) show(s);
+  });
+  text.addEventListener("click", (e) => {
+    const s = target(e);
+    if (!s || e.target.closest("a, button")) return;
+    if (pinned === s) return unpin();
+    pinned?.classList.remove("is-pinned");
+    pinned = s;
+    s.classList.add("is-pinned");
+    current = null;
+    show(s);
+  });
+  text.addEventListener("keydown", (e) => {
+    const s = target(e);
+    if (s && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      s.click();
+    }
+  });
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && pinned) unpin();
+  });
+
+  apply();
+}
+
+function el(tag, cls = "", text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// Muestra del canal visual de una categoría (o del color de una etiqueta).
+function sample(cat, text, tag) {
+  const s = el("span", `gr gr-sample c-${cat}`, text || "  ");
+  s.style.setProperty(`--k-${cat}`, tag ? `var(--gr-${tag}, var(--gr-${cat}))` : `var(--gr-${cat})`);
+  s.setAttribute("aria-hidden", "true");
+  return s;
 }
 
 // ---------- preguntas de opción múltiple ----------

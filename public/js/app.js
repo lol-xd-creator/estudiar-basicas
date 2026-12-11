@@ -94,7 +94,7 @@ function showEmpty() {
   els.note.hidden = true;
   els.panel.hidden = true;
   els.placeholder.hidden = false;
-  document.title = "Estudiar desarrollo";
+  document.title = "PVT";
 }
 
 function showNote(note, { keepScroll = false } = {}) {
@@ -102,7 +102,7 @@ function showNote(note, { keepScroll = false } = {}) {
   els.panel.hidden = true;
   $("panel-link").removeAttribute("aria-current");
   els.note.hidden = false;
-  document.title = `${note.title} · Estudiar desarrollo`;
+  document.title = `${note.title} · PVT`;
   renderCrumbs(note.id);
   if (state.mode === "view") renderView(note, keepScroll);
   else {
@@ -347,7 +347,7 @@ async function flush() {
     if (titleChanged) {
       await reloadTree();
       renderCrumbs(state.note.id);
-      document.title = `${title} · Estudiar desarrollo`;
+      document.title = `${title} · PVT`;
     }
   } catch (e) {
     state.dirty = true;
@@ -833,7 +833,7 @@ async function showPanel() {
   els.placeholder.hidden = true;
   els.panel.hidden = false;
   $("panel-link").setAttribute("aria-current", "page");
-  document.title = "Panel · Estudiar desarrollo";
+  document.title = "Panel · PVT";
   const [items, list] = await Promise.all([api.panel(), api.tree()]);
   renderPanel(els.panel, items, list);
 }

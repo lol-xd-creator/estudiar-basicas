@@ -1,4 +1,4 @@
-// Estudiar matemática: servidor de la app. Sirve la interfaz de public/, las
+// PVT (programa de visualización de texto): servidor de la app. Sirve la interfaz de public/, las
 // imágenes de <DATA_DIR>/media en /media/ y una API JSON sobre la base SQLite
 // de <DATA_DIR>/matematica.db.
 //
@@ -240,7 +240,7 @@ const server = createServer((req, res) => {
 
 server.listen(PORT, HOST, () => {
   const where = LOCAL_ONLY ? `http://localhost:${PORT}` : `http://${HOST}:${PORT} (expuesta a la red)`;
-  console.log(`Estudiar matemática → ${where} · datos en ${DATA} · login ${auth.enabled ? "activado" : "desactivado (solo local)"}`);
+  console.log(`PVT → ${where} · datos en ${DATA} · login ${auth.enabled ? "activado" : "desactivado (solo local)"}`);
 });
 
 // Apagado ordenado (systemd manda SIGTERM al reiniciar o detener el servicio).

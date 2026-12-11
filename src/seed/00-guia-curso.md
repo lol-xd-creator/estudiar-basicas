@@ -185,3 +185,19 @@ CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0"]
 ## Tema neón
 
 El botón **◆** (arriba, al lado de ☀ y ☾) pone el tema neón: cian `#50e8f4` sobre petróleo `#001619`, texto `#c7f8fe`, con **Space Grotesk** en los títulos, **IBM Plex Sans** en el texto y **JetBrains Mono** en el código.
+
+## Lectura con gramática (idiomas)
+
+Para leer un texto en otro idioma viendo cómo está armado. Cada pedazo se marca con `[texto]{etiquetas: nota}`, y las marcas se pueden anidar. Arriba de la caja se filtra por categoría (Ctrl+clic deja solo esa); al pasar el mouse, el panel de al lado explica la marca (clic la fija, Esc la suelta).
+
+::: lectura The Umbrella
+She [was walking]{past-continuous} home when it [started]{past-simple} [to rain]{infinitive}. [If she [had checked]{past-perfect} the forecast, she [would have taken]{modal} an umbrella]{third-conditional: a regret about the past}. [Luckily]{adverb}, a stranger [held out]{phrasal-separable past-simple} his own.
+:::
+
+```markdown
+[had checked]{past-perfect}                      un tiempo verbal
+[held out]{phrasal-separable past-simple}        dos etiquetas a la vez
+[If …, she [would have taken]{modal} …]{third-conditional: una nota}
+```
+
+Las etiquetas (tiempos verbales, condicionales, modales, pasiva, phrasal verbs, gerundios e infinitivos, subordinadas, sujetos, adverbios, conectores, expresiones y vocabulario) están en `public/js/gramatica.js`.

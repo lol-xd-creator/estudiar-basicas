@@ -1,11 +1,13 @@
-# Estudiar desarrollo: contexto para agentes de IA
+# PVT (programa de visualización de texto): contexto para agentes de IA
 
 > Este archivo es la fuente única de contexto para cualquier IA que trabaje en este repo (Claude, Codex, Cursor, Gemini…).
 > `CLAUDE.md` lo importa. Si algo cambia, se actualiza **acá**, y el estado también en el `README.md`.
 
 ## Qué es
 
-Es una plataforma local (y opcionalmente en un VPS) para estudiar un **curso de 6 meses de Python e IA**. El curso arrancó en **diciembre de 2026**, que es el mes 1, y termina en mayo de 2027.
+Se llama **PVT, programa de visualización de texto** (logo: el calderón ¶). Antes se llamaba "Estudiar desarrollo": la carpeta, la rama y el repo conservan ese nombre. Sirve para leer y estudiar de todo: matemática (tiene todo lo de estudiar-basicas), programación e **idiomas** (la lectura con gramática, más abajo).
+
+Es una plataforma local (y opcionalmente en un VPS) que arrancó para estudiar un **curso de 6 meses de Python e IA**. El curso arrancó en **diciembre de 2026**, que es el mes 1, y termina en mayo de 2027.
 
 - **Qué organiza:**
   - El material de estudio, los desafíos, los exámenes y las entrevistas habladas.
@@ -99,7 +101,8 @@ public/
     notion.js             conversor puro de la exportación de Notion
     meta.js               ficha --- de las notas (Node y navegador)
     panel.js              panel de control
-    render.js             Markdown → HTML: cajas :::, ficha, código, fórmulas
+    render.js             Markdown → HTML: cajas :::, ficha, código, fórmulas, marcas de gramática
+    gramatica.js          registro gramatical de la lectura (categorías, etiquetas, alias)
     enhance.js            interacción: preguntas, puntaje, entrevistas, criterios
     codehighlight.js      colores de bash/JS/JSON/SQL/YAML/… y ```arbol
     pyhighlight.js        colores de Python
@@ -138,6 +141,16 @@ inicio: 2026-12-01    # solo en la ficha del curso: con esto el panel sabe el me
 - **Dónde se definen:** en `BOXES`, en `render.js`. El formato es `nombre: [clase CSS, rótulo, ¿numerada?]`.
 - **Plantillas del editor:** van en `BLOCKS`, en `md-format.js`, y en el `<select id="box-select">` de `index.html`.
 - **Interacción:** si la caja necesita comportamiento, va en `enhance.js`. Ese archivo se reutiliza tal cual dentro del HTML descargado, así que **no puede importar nada**.
+
+## Lectura con gramática (idiomas)
+
+Un texto (cuento, artículo) con su análisis gramatical marcado, para leer viendo cómo funciona el idioma.
+
+- **Sintaxis** (en cualquier nota): `[texto]{etiquetas: nota}`. Las etiquetas son ids o alias de `TAGS` en `public/js/gramatica.js`, separadas por espacios; lo que sigue a `:` es una nota de esa aparición. Se anidan: `[If I [had known]{past-perfect}, I [would have called]{modal}]{third-conditional: regret}`. Una etiqueta desconocida se dibuja igual, en la categoría `other`.
+- **La caja `::: lectura Título`** (también `::: cuento`, `::: texto`): arriba, los filtros por categoría (clic: prende/apaga; Ctrl+clic: solo esa) y, con "Tags", por etiqueta; al costado, el panel con la explicación de lo que está bajo el mouse (clic fija, Esc suelta), incluyendo las marcas que la contienen. Los filtros se recuerdan por nota en `localStorage`.
+- **Cómo viajan los datos:** `render.js` dibuja cada marca como `<span class="gr c-<categoría>" data-g="etiquetas" data-n="nota">` y, al cerrar la caja, agrega `<script type="application/json" class="gr-data">` con la explicación de las etiquetas usadas, porque `enhance.js` no puede importar nada (lo prueba `test/gramatica.test.js`).
+- **Colores (`desarrollo.css`, sección "Lectura con gramática"):** cada categoría usa un canal visual distinto para que se puedan superponer sin perder legibilidad: fondo (tiempos verbales, uno por tiempo: presente azules, pasado cálidos, futuro verdes), corchetes ⟦ ⟧ (condicionales) y ⟨ ⟩ (subordinadas), subrayado simple (phrasal verbs), doble (modales), ondulado (pasiva), a rayas (gerundios e infinitivos), punteado (adverbios), línea arriba (sujetos y objetos), color de letra (conectores) y marco (expresiones y vocabulario). Hay paleta oscura (Noche y Neón) y clara (Día): `--gr-<etiqueta>` y `--gr-<categoría>`. **Si sumás una etiqueta de tiempo verbal o una categoría, sumá su color en las dos paletas** (lo controla la prueba).
+- **El contenido** (cuentos y apuntes de inglés) va en inglés, como el resto del material de estudio. Lo escribe quien arma la nota: no hay análisis automático (no hay un analizador gramatical que ande sin internet y sin dependencias, y a mano es más preciso).
 
 ## El curso (`contenido/curso/`)
 

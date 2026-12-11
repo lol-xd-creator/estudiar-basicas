@@ -31,6 +31,7 @@ import { mathHTML } from "./math.js";
 import { highlightPython, highlightRepl, plainLines } from "./pyhighlight.js";
 import { highlightCode, highlightTree, langInfo, TREE } from "./codehighlight.js";
 import { parseMeta, TIPOS, ESTADOS } from "./meta.js";
+import { parseGram, tagInfo, gramData } from "./gramatica.js";
 
 const md = window.markdownit({ html: false, linkify: true, breaks: true, typographer: false });
 
@@ -208,6 +209,8 @@ const BOXES = {
   entregable: ["deliverable", "Deliverable", false], entregables: ["deliverable", "Deliverables", false],
   aprendizaje: ["learned", "What I Learned", false], aprendizajes: ["learned", "What I Learned", false],
   problema: ["warning", "Problem", false], bug: ["warning", "Bug", false],
+  // Idiomas: lectura con la gramática marcada (ver gramatica.js)
+  lectura: ["reading", "Reading", false], cuento: ["reading", "Story", false], texto: ["reading", "Text", false],
 };
 const THM_LIKE = new Set(["thm", "def", "prop"]);
 const normKind = (w) => w.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -311,11 +314,19 @@ md.renderer.rules.box_open = (tokens, idx, _o, env) => {
     const sep = !titleHTML ? "" : THM_LIKE.has(cls) && label ? ` <span class="box-name">(${titleHTML})</span>` : label && kind !== "ppt" ? `<span class="box-name">. ${titleHTML}</span>` : `<span class="box-name">${titleHTML}</span>`;
     head = `<div class="box-title">${label ? `<span class="box-kind">${esc(label)}</span>` : ""}${sep}</div>`;
   }
+  if (cls === "reading") (env.gram ??= []).push(new Set());
   return `<div class="box ${cls}"${idAttr}${lineAttr(t)}>${head}<div class="box-body">\n`;
 };
-md.renderer.rules.box_close = (tokens, idx) => {
+md.renderer.rules.box_close = (tokens, idx, _o, env) => {
   const cls = BOXES[tokens[idx].meta.kind][0];
   if (cls === "details") return "</div></details>\n";
+  if (cls === "reading") {
+    // Los datos de las etiquetas usadas viajan con la caja: enhance.js no
+    // puede importar gramatica.js (se reutiliza en el HTML descargado).
+    const used = env.gram?.pop() ?? new Set();
+    const json = JSON.stringify(gramData(used)).replace(/</g, "\\u003c");
+    return `<script type="application/json" class="gr-data">${json}</script></div></div>\n`;
+  }
   if (cls === "proof") return `</div><div class="qed" aria-label="End of proof">∎</div></div>\n`;
   return "</div></div>\n";
 };
@@ -548,6 +559,73 @@ md.renderer.rules.wikilink = (tokens, idx) => {
   // El texto del link admite formato (*cursiva*, `código`).
   return `<a href="#" class="wikilink" data-note-title="${esc(target)}"${sec}>${md.renderInline(label)}</a>`;
 };
+
+// ---------- gramática: [texto]{etiquetas: nota} ----------
+// Marca un pedazo de texto con su análisis gramatical (gramatica.js). Se
+// puede anidar: [If I [had known]{past-perfect}, …]{third-conditional}.
+// Adentro de una ::: lectura se filtra y se explica al costado (enhance.js).
+
+// Busca el cierre que corresponde a src[from] (que es `open`), saltando
+// escapes y `código`. Devuelve la posición del cierre o -1.
+function matching(src, from, max, open, close) {
+  let depth = 0;
+  for (let i = from; i < max; i++) {
+    const c = src[i];
+    if (c === "\\") i++;
+    else if (c === "`") {
+      const end = src.indexOf("`", i + 1);
+      if (end < 0 || end >= max) return -1;
+      i = end;
+    } else if (c === open) depth++;
+    else if (c === close && --depth === 0) return i;
+  }
+  return -1;
+}
+
+md.inline.ruler.after("wikilink", "gram", (state, silent) => {
+  const src = state.src;
+  const start = state.pos;
+  if (src[start] !== "[" || src[start + 1] === "[") return false;
+  const labelEnd = matching(src, start, state.posMax, "[", "]");
+  if (labelEnd < 0 || src[labelEnd + 1] !== "{") return false;
+  const specEnd = matching(src, labelEnd + 1, state.posMax, "{", "}");
+  if (specEnd < 0) return false;
+  const spec = src.slice(labelEnd + 2, specEnd);
+  if (!/^\s*[a-z]/i.test(spec) || labelEnd === start + 1) return false;
+  if (!silent) {
+    const oldMax = state.posMax;
+    const open = state.push("gram_open", "span", 1);
+    open.meta = parseGram(spec);
+    state.pos = start + 1;
+    state.posMax = labelEnd;
+    state.md.inline.tokenize(state);
+    state.push("gram_close", "span", -1);
+    state.posMax = oldMax;
+  }
+  state.pos = specEnd + 1;
+  return true;
+});
+
+md.renderer.rules.gram_open = (tokens, idx, _o, env) => {
+  const { tags, note } = tokens[idx].meta;
+  for (const set of env.gram ?? []) for (const t of tags) set.add(t);
+  const cats = [];
+  const vars = [];
+  for (const id of tags) {
+    const { cat } = tagInfo(id);
+    if (cats.includes(cat)) continue;
+    cats.push(cat);
+    // El color: el de la etiqueta (los tiempos verbales tienen uno cada uno) o el de su categoría.
+    vars.push(`--k-${cat}:var(--gr-${id.replace(/[^\w-]/g, "")}, var(--gr-${cat}))`);
+  }
+  const names = tags.map((t) => tagInfo(t).name).join(" · ");
+  const tip = note ? `${names}: ${note}` : names;
+  return (
+    `<span class="gr ${cats.map((c) => "c-" + c).join(" ")}" data-g="${esc(tags.join(" "))}"` +
+    `${note ? ` data-n="${esc(note)}"` : ""} title="${esc(tip)}" style="${vars.join(";")}">`
+  );
+};
+md.renderer.rules.gram_close = () => "</span>";
 
 const linkOpen = md.renderer.rules.link_open || ((t, i, o, e, self) => self.renderToken(t, i, o));
 md.renderer.rules.link_open = (tokens, idx, opts, env, self) => {

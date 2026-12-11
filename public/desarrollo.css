@@ -343,3 +343,217 @@ figure.code.is-tree pre .line { padding-left: 18px; }
   .months { grid-template-columns: repeat(2, 1fr); }
   .board { grid-template-columns: 1fr; }
 }
+
+/* ======================================================================
+   Lectura con gramática (::: lectura · gramatica.js · enhance.js)
+   Cada categoría usa un canal visual propio (fondo, subrayado, corchetes,
+   línea arriba, marco, color de letra), así varias marcas sobre el mismo
+   texto se distinguen sin tapar la letra, que nunca cambia de color salvo
+   en los conectores. Las paletas están afinadas por tema.
+   ====================================================================== */
+:root,
+:root[data-theme="noche"],
+:root[data-theme="neon"] {
+  --rd-paper: color-mix(in srgb, var(--bg-raised) 70%, var(--bg));
+  --rd-bg-a: 26%;      /* opacidad del fondo de los tiempos verbales */
+  --rd-line-a: 85%;    /* opacidad de subrayados y marcos */
+  /* tiempos verbales: presente = azules, pasado = cálidos, futuro = verdes */
+  --gr-present-simple: #7cc4ff;
+  --gr-present-continuous: #3f8cff;
+  --gr-present-perfect: #9a93ff;
+  --gr-present-perfect-continuous: #c08bff;
+  --gr-past-simple: #ffc46b;
+  --gr-past-continuous: #ff9a52;
+  --gr-past-perfect: #ff6b6b;
+  --gr-past-perfect-continuous: #ff7fbf;
+  --gr-future-simple: #6fe08a;
+  --gr-going-to: #c6e36b;
+  --gr-future-continuous: #3fd6b0;
+  --gr-future-perfect: #9be36b;
+  --gr-future-perfect-continuous: #3fd0e0;
+  --gr-used-to: #e0b98a;
+  --gr-imperative: #c8c8d0;
+  --gr-tense: #a0b4c8;
+  /* el resto de las categorías */
+  --gr-cond: #ffd84a;
+  --gr-clause: #b9c6ff;
+  --gr-modal: #e886ff;
+  --gr-passive: #ff7aa2;
+  --gr-phrasal: #ffa24d;
+  --gr-verbform: #4fe0c8;
+  --gr-subject: #66e0ff;
+  --gr-adverb: #b4e65a;
+  --gr-linker: #c9a8ff;
+  --gr-idiom: #ff9ad5;
+  --gr-vocab: #a8b0b8;
+  --gr-other: #a8b0b8;
+}
+:root[data-theme="neon"] { --rd-paper: #021d22; }
+:root[data-theme="dia"] {
+  --rd-paper: #fffdf8;
+  --rd-bg-a: 24%;
+  --rd-line-a: 100%;
+  --gr-present-simple: #5aa9f0;
+  --gr-present-continuous: #2f6fe0;
+  --gr-present-perfect: #6f62e8;
+  --gr-present-perfect-continuous: #9a55e0;
+  --gr-past-simple: #f0a020;
+  --gr-past-continuous: #f07a2a;
+  --gr-past-perfect: #e84848;
+  --gr-past-perfect-continuous: #e0559c;
+  --gr-future-simple: #3fb85a;
+  --gr-going-to: #9ab52a;
+  --gr-future-continuous: #1fa88a;
+  --gr-future-perfect: #6cae2c;
+  --gr-future-perfect-continuous: #1f9fb8;
+  --gr-used-to: #b98a4f;
+  --gr-imperative: #8a8a96;
+  --gr-tense: #7890a8;
+  --gr-cond: #b07c00;
+  --gr-clause: #4f5fc0;
+  --gr-modal: #a62fbf;
+  --gr-passive: #c8285a;
+  --gr-phrasal: #c45a00;
+  --gr-verbform: #0f8a78;
+  --gr-subject: #0a7fa0;
+  --gr-adverb: #5a8a10;
+  --gr-linker: #6a3fc0;
+  --gr-idiom: #b0287a;
+  --gr-vocab: #6a727a;
+  --gr-other: #6a727a;
+}
+
+/* La nota se ensancha para que entren el texto y el panel. */
+.doc:has(.box.reading) { max-width: 1240px; }
+.box.reading {
+  --c: var(--accent);
+  background: var(--rd-paper);
+  border: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 0;
+  margin: 1.4rem 0 2rem;
+}
+.box.reading > .box-title { padding: 14px 22px 0; }
+.box.reading > .box-title .box-kind::before { content: "¶ "; }
+.box.reading > .box-body { padding: 0; }
+
+/* barra de filtros: queda pegada arriba mientras se lee */
+.rd-filters {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 10px 22px;
+  background: color-mix(in srgb, var(--rd-paper) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  font: 12.5px/1.3 var(--font);
+}
+.rd-cats, .rd-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rd-tags { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.rd-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.rd-filters button:hover { color: var(--text-strong); border-color: var(--accent); }
+.rd-filters button[aria-pressed="true"] { color: var(--text-strong); background: var(--bg-hover); border-color: var(--line-strong); }
+.rd-filters button[aria-pressed="false"] { opacity: 0.55; }
+.rd-filters button[aria-pressed="false"] .gr-sample { filter: grayscale(1); }
+.rd-filters button.is-partial { border-style: dashed; }
+.rd-filters .rd-all { color: var(--text); font-weight: 600; }
+.rd-filters .rd-more { margin-left: auto; border-style: dashed; }
+.rd-chip-n { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.rd-tag { font-size: 12px; }
+
+/* texto y panel */
+.rd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: 28px;
+  padding: 18px 22px 22px;
+  align-items: start;
+}
+.rd-text { font-size: 1.1em; line-height: 2.05; max-width: 70ch; }
+.rd-text p { margin: 0 0 1em; }
+.rd-aside {
+  position: sticky;
+  top: 64px;
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  font: 13.5px/1.5 var(--font);
+  color: var(--text);
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.rd-hint { margin: 0 0 12px; color: var(--muted); }
+.rd-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rd-legend li { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: baseline; }
+.rd-legend-ch { grid-column: 2; font-size: 11.5px; color: var(--faint); }
+.rd-card + .rd-card { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rd-card.is-outer { opacity: 0.85; }
+.rd-inside, .rd-pinned { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--faint); }
+.rd-pinned { text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--accent); }
+.rd-phrase { margin: 0 0 8px; padding: 0 0 0 10px; border-left: 2px solid var(--line-strong); font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--text-strong); }
+.rd-card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+.rd-card-head strong { color: var(--text-strong); font-size: 14.5px; }
+.rd-card-cat { font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.06em; }
+.rd-dl { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+.rd-dl dt { color: var(--faint); font-size: 12px; padding-top: 1px; }
+.rd-dl dd { margin: 0; }
+.rd-dl .rd-ex { font-family: var(--serif); font-style: italic; }
+.rd-note { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--text-strong); }
+.rd-note::before { content: "In this text · "; color: var(--accent); font-size: 11.5px; font-weight: 600; }
+
+/* ---------- las marcas ---------- */
+.gr { border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.box.reading .gr:not(.is-off) { cursor: help; }
+.gr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* fondo: tiempos verbales */
+.gr.c-tense { background: color-mix(in srgb, var(--k-tense) var(--rd-bg-a), transparent); padding: 0.06em 0.1em; }
+/* subrayados, a distintas alturas para que no se pisen al anidarse */
+.gr.c-phrasal { text-decoration: underline solid color-mix(in srgb, var(--k-phrasal) var(--rd-line-a), transparent) 2px; text-underline-offset: 0.22em; }
+.gr.c-modal { text-decoration: underline double color-mix(in srgb, var(--k-modal) var(--rd-line-a), transparent) 1.5px; text-underline-offset: 0.2em; }
+.gr.c-passive { text-decoration: underline wavy color-mix(in srgb, var(--k-passive) var(--rd-line-a), transparent) 1.5px; text-underline-offset: 0.36em; }
+.gr.c-verbform { text-decoration: underline dashed color-mix(in srgb, var(--k-verbform) var(--rd-line-a), transparent) 2px; text-underline-offset: 0.36em; }
+.gr.c-adverb { text-decoration: underline dotted color-mix(in srgb, var(--k-adverb) var(--rd-line-a), transparent) 2.5px; text-underline-offset: 0.24em; }
+/* línea arriba: sujetos y objetos */
+.gr.c-subject { box-shadow: inset 0 2px 0 color-mix(in srgb, var(--k-subject) var(--rd-line-a), transparent); padding-top: 0.04em; }
+/* corchetes: condicionales ⟦ ⟧ y subordinadas ⟨ ⟩ */
+.gr.c-cond::before, .gr.c-cond::after,
+.gr.c-clause::before, .gr.c-clause::after { font-family: var(--font); font-weight: 700; font-style: normal; font-size: 0.95em; }
+.gr.c-cond::before { content: "⟦"; color: var(--k-cond); margin-right: 0.08em; }
+.gr.c-cond::after { content: "⟧"; color: var(--k-cond); margin-left: 0.08em; }
+.gr.c-clause::before { content: "⟨"; color: var(--k-clause); margin-right: 0.06em; }
+.gr.c-clause::after { content: "⟩"; color: var(--k-clause); margin-left: 0.06em; }
+/* color de letra: conectores */
+.gr.c-linker { color: var(--k-linker); font-weight: 600; }
+/* marcos: expresiones y vocabulario */
+.gr.c-idiom { outline: 1.5px dashed color-mix(in srgb, var(--k-idiom) var(--rd-line-a), transparent); outline-offset: 1px; }
+.gr.c-vocab, .gr.c-other { outline: 1.5px dotted color-mix(in srgb, var(--k-vocab, var(--k-other)) var(--rd-line-a), transparent); outline-offset: 1px; }
+/* la que está bajo el mouse o fijada */
+.box.reading .gr.is-current { box-shadow: 0 0 0 2px var(--accent); }
+.box.reading .gr.is-pinned { box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--accent-soft); }
+.box.reading .gr.c-subject.is-current { box-shadow: inset 0 2px 0 var(--k-subject), 0 0 0 2px var(--accent); }
+/* muestras de los filtros y la leyenda */
+.gr-sample { display: inline-block; min-width: 1.6em; text-align: center; line-height: 1.25; font-family: var(--serif); color: var(--text-strong); }
+.gr-sample.c-cond::before, .gr-sample.c-cond::after, .gr-sample.c-clause::before, .gr-sample.c-clause::after { font-size: 0.9em; }
+
+@media (max-width: 900px) {
+  .rd-grid { grid-template-columns: minmax(0, 1fr); }
+  /* en pantallas angostas el panel queda abajo, fijo y chico */
+  .rd-aside { position: sticky; bottom: 8px; top: auto; max-height: 38vh; order: 2; }
+}
+@media print {
+  .rd-filters, .rd-aside { display: none; }
+  .rd-grid { display: block; }
+}

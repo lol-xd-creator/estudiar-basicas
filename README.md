@@ -1,6 +1,6 @@
-# Estudiar desarrollo
+# PVT · Programa de visualización de texto
 
-Plataforma para estudiar un **curso de 6 meses de Python e IA** (arrancó en **diciembre de 2026**). Organiza el material de estudio, los desafíos, los exámenes y las entrevistas habladas. También los proyectos de Python, de IA y de los dos, documentados como trabajo. El **▦ Panel** (`#/panel`, `Ctrl+Shift+P`) es el panel de control de todo eso: muestra el avance por mes, los proyectos por estado, las próximas entregas y las notas.
+Antes se llamaba *Estudiar desarrollo* (la carpeta y la rama conservan ese nombre). Es una plataforma para leer y estudiar: un **curso de 6 meses de Python e IA**, matemática (todo lo de estudiar-basicas) y **idiomas** (lectura con la gramática marcada, ver abajo). El curso (arrancó en **diciembre de 2026**). Organiza el material de estudio, los desafíos, los exámenes y las entrevistas habladas. También los proyectos de Python, de IA y de los dos, documentados como trabajo. El **▦ Panel** (`#/panel`, `Ctrl+Shift+P`) es el panel de control de todo eso: muestra el avance por mes, los proyectos por estado, las próximas entregas y las notas.
 
 Es un **fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-basicas)**, la app de matemática de la facultad, que sigue por su lado. Vive en el **mismo repo**, en la rama **`estudiar-desarrollo`**. Conserva todo lo de ella: fórmulas LaTeX, demostraciones paso a paso, gráficos 2D/3D, Python ejecutable en el navegador (Pyodide) y la descarga de todo el mapa en un HTML que anda sin internet.
 
@@ -8,6 +8,7 @@ Es un **fork de [estudiar-basicas](https://github.com/lol-xd-creator/estudiar-ba
 
 ## Qué tiene
 
+- **Lectura con gramática** (`::: lectura`). Un cuento o texto con la gramática marcada: `[had been waiting]{past-perfect-continuous}`, `[If I [knew]{past-simple}, I [would tell]{modal} you]{second-conditional: nota}`. Cada categoría (tiempos verbales, condicionales, modales, pasiva, phrasal verbs, gerundios e infinitivos, subordinadas, sujetos, adverbios, conectores, expresiones, vocabulario) tiene su forma de resaltarse, y se filtran arriba. Al pasar el mouse, el panel de al lado explica la marca (forma, uso, palabras señal, ejemplo y la nota de esa aparición). Las etiquetas están en `public/js/gramatica.js`.
 - **Ficha de cada nota.** Es un bloque `---` arriba de la nota con estos campos:
   - `tipo`, `estado`, `mes`, `semana`, `nota`, `horas`, `entrega`, `stack`, `repo` y `demo`.
   - `inicio`, en la ficha del curso: es lo que le dice al panel en qué mes estás.
