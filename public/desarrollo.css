@@ -557,3 +557,115 @@ figure.code.is-tree pre .line { padding-left: 18px; }
   .rd-filters, .rd-aside { display: none; }
   .rd-grid { display: block; }
 }
+
+/* ---------- teoría completa: botón ⤢ y vista a pantalla completa ---------- */
+.rd-card { position: relative; }
+.rd-full-btn {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg-raised);
+  color: var(--accent);
+  font: 600 15px/1 var(--font);
+  cursor: pointer;
+}
+.rd-full-btn:hover, .rd-full-btn:focus-visible { background: var(--accent-soft); border-color: var(--accent); }
+.rd-card:has(> .rd-full-btn) > .rd-phrase,
+.rd-card:has(> .rd-full-btn) > .rd-inside { margin-right: 30px; }
+
+html.rd-noscroll, html.rd-noscroll body { overflow: hidden; }
+.rd-full {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--text);
+}
+.rd-full[hidden] { display: none; }
+.rd-full-inner { max-width: 860px; margin: 0 auto; padding: 0 32px 80px; font: 15.5px/1.65 var(--font); }
+.rd-full-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 0;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.rd-full .rd-back {
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg-raised);
+  color: var(--text-strong);
+  font: 600 13px/1.2 var(--font);
+  cursor: pointer;
+}
+.rd-full .rd-back:hover { border-color: var(--accent); color: var(--accent); }
+.rd-full-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.rd-full-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 12.5px/1.3 var(--font);
+  cursor: pointer;
+}
+.rd-full-tab[aria-pressed="true"] { color: var(--text-strong); background: var(--bg-hover); border-color: var(--accent); }
+.rd-full-head { padding: 28px 0 8px; }
+.rd-full-cat { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); }
+.rd-full-title { margin: 6px 0 14px; font-family: var(--display, var(--serif)); font-size: 2.3rem; line-height: 1.15; color: var(--text-strong); }
+.rd-full-phrase { margin: 0 0 12px; padding: 4px 0 4px 14px; border-left: 3px solid var(--accent); font-family: var(--serif); font-size: 1.35rem; font-style: italic; line-height: 1.5; color: var(--text-strong); }
+.rd-full-basics { margin: 18px 0 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-raised); }
+.rd-full-theory { margin-top: 18px; font-family: var(--serif); font-size: 16.5px; line-height: 1.7; }
+.rd-full-theory h2, .rd-full-theory h3 { font-family: var(--display, var(--serif)); color: var(--text-strong); margin: 1.6em 0 0.5em; }
+.rd-full-theory h2 { font-size: 1.35rem; }
+.rd-full-theory h3 { font-size: 1.12rem; }
+.rd-full-theory table { border-collapse: collapse; width: 100%; margin: 0.8em 0 1.2em; font-family: var(--font); font-size: 14.5px; }
+.rd-full-theory th, .rd-full-theory td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.rd-full-theory th { background: var(--bg-raised); color: var(--text-strong); }
+.rd-full-missing { margin: 18px 0; padding: 12px 14px; border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--muted); }
+.rd-full-occ { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
+.rd-full-occ h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); }
+.rd-full-occ ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.rd-occ {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.rd-occ:hover { border-color: var(--accent); background: var(--bg-hover); }
+.rd-occ.is-this { border-color: var(--accent); }
+.rd-occ-phrase { font-family: var(--serif); font-style: italic; color: var(--text-strong); }
+.rd-occ-note { font-size: 13px; color: var(--muted); }
+/* la caja ::: teoria en la nota: un apéndice plegado */
+.box.details.theory { --c: var(--accent); }
+@media (max-width: 700px) {
+  .rd-full-inner { padding: 0 16px 60px; }
+  .rd-full-title { font-size: 1.8rem; }
+}
+/* en la teoría del apunte, un renglón solo en negrita funciona como título */
+.rd-full-theory p:has(> strong:only-child) { margin: 1.6em 0 0.4em; font-family: var(--display, var(--serif)); font-size: 1.15rem; color: var(--text-strong); }
+.rd-full-theory p:has(> strong:only-child) > strong { font-weight: 650; }

@@ -72,3 +72,10 @@ test("cada tiempo verbal y cada categoría tienen color en los tres temas", () =
     assert.match(light, new RegExp(`--gr-${id}:`), `falta --gr-${id} en el tema Día`);
   }
 });
+
+test("::: teoria se dibuja plegada, con las etiquetas que explica (también por alias)", () => {
+  const out = html("::: teoria past-perfect pv\n**Form**\n\n| a | b |\n|---|---|\n| 1 | 2 |\n:::\n");
+  assert.match(out, /<details class="box details theory" data-tags="past-perfect phrasal"/);
+  assert.match(out, /<summary><span class="box-kind">Full theory · Past perfect · Phrasal verb<\/span><\/summary>/);
+  assert.match(out, /<table[ >]/);
+});

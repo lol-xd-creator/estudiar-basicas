@@ -203,6 +203,14 @@ function setupReading(box, index) {
   };
   const card = (s, outer) => {
     const wrap = el("section", "rd-card" + (outer ? " is-outer" : ""));
+    // Con la marca fijada, la esquina lleva el botón a la teoría completa.
+    if (pinned) {
+      const full = button("⤢", "Full theory (full screen)");
+      full.className = "rd-full-btn";
+      full.setAttribute("aria-label", "Open the full theory");
+      full.addEventListener("click", () => openTheory(s));
+      wrap.append(full);
+    }
     if (outer) wrap.append(el("p", "rd-inside", "Inside:"));
     const phrase = s.textContent.replace(/\s+/g, " ").trim();
     wrap.append(el("blockquote", "rd-phrase", phrase.length > 140 ? phrase.slice(0, 137) + "…" : phrase));
@@ -242,15 +250,18 @@ function setupReading(box, index) {
     const s = target(e);
     if (s && !pinned) show(s);
   });
-  text.addEventListener("click", (e) => {
-    const s = target(e);
-    if (!s || e.target.closest("a, button")) return;
-    if (pinned === s) return unpin();
+  const pin = (s) => {
     pinned?.classList.remove("is-pinned");
     pinned = s;
     s.classList.add("is-pinned");
     current = null;
     show(s);
+  };
+  text.addEventListener("click", (e) => {
+    const s = target(e);
+    if (!s || e.target.closest("a, button")) return;
+    if (pinned === s) return unpin();
+    pin(s);
   });
   text.addEventListener("keydown", (e) => {
     const s = target(e);
@@ -260,8 +271,130 @@ function setupReading(box, index) {
     }
   });
   box.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && pinned) unpin();
+    if (e.key === "Escape" && pinned && !theoryOpen()) unpin();
   });
+
+  // ---- teoría completa, a pantalla completa ----
+  // Sale del apunte: las cajas ::: teoria <etiquetas> de la misma nota
+  // (render.js las dibuja plegadas al final). Si una etiqueta no tiene la
+  // suya, se muestra lo del registro. También lista todas las apariciones
+  // de la etiqueta en el texto; con un clic se vuelve a la lectura con esa
+  // frase fijada.
+  const scope = box.closest(".md") ?? document;
+  const theoryFor = (tag) => [...scope.querySelectorAll("details.theory[data-tags]")].find((d) => d.dataset.tags.split(" ").includes(tag));
+  let overlay = null;
+  let lastFocus = null;
+  function theoryOpen() {
+    return !!overlay && !overlay.hidden;
+  }
+  const closeTheory = () => {
+    if (!overlay) return;
+    overlay.hidden = true;
+    document.documentElement.classList.remove("rd-noscroll");
+    lastFocus?.focus?.();
+  };
+  function* ancestors(s) {
+    for (let p = s.parentElement; p && p !== text; p = p.parentElement) if (p.classList?.contains("gr") && !p.classList.contains("is-off")) yield p;
+  }
+  const phraseOf = (x, max = 220) => {
+    const p = x.textContent.replace(/\s+/g, " ").trim();
+    return p.length > max ? p.slice(0, max - 1) + "…" : p;
+  };
+  function openTheory(s, tag) {
+    const tags = tagsOf(s).filter((t) => !off.has(t));
+    tag ??= tags[0];
+    if (!overlay) {
+      overlay = el("div", "rd-full");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "Full theory");
+      overlay.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          closeTheory();
+        }
+      });
+      document.body.append(overlay);
+    }
+    if (overlay.hidden !== false || !theoryOpen()) lastFocus = document.activeElement;
+    const i = info(tag);
+    const inner = el("div", "rd-full-inner");
+    const top = el("div", "rd-full-top");
+    const back = button("← Back to the text", "Back to the reading (Esc)");
+    back.className = "rd-back";
+    back.addEventListener("click", closeTheory);
+    top.append(back);
+    // Si la frase tiene varias etiquetas (o está adentro de otras), se elige cuál ver.
+    const choices = [...tags.map((t) => [s, t]), ...[...ancestors(s)].flatMap((a) => tagsOf(a).filter((t) => !off.has(t)).map((t) => [a, t]))];
+    if (choices.length > 1) {
+      const nav = el("div", "rd-full-nav");
+      for (const [sp, t] of choices) {
+        const b = button("", info(t).name);
+        b.className = "rd-full-tab";
+        b.setAttribute("aria-pressed", sp === s && t === tag ? "true" : "false");
+        b.append(sample(info(t).cat, "", t), el("span", "", info(t).name));
+        b.addEventListener("click", () => openTheory(sp, t));
+        nav.append(b);
+      }
+      top.append(nav);
+    }
+    inner.append(top);
+
+    const head = el("header", "rd-full-head");
+    const kind = el("p", "rd-full-cat");
+    kind.append(sample(i.cat, "Aa", tag), el("span", "", data.cats[i.cat]?.name ?? ""));
+    head.append(kind, el("h2", "rd-full-title", i.name), el("blockquote", "rd-full-phrase", phraseOf(s)));
+    if (s.dataset.n) head.append(el("p", "rd-note", s.dataset.n));
+    inner.append(head);
+
+    // Lo básico del registro, siempre.
+    const basics = el("dl", "rd-dl rd-full-basics");
+    for (const [k, v] of [["Form", i.form], ["Use", i.use], ["Signal words", i.signals], ["Example", i.example]]) {
+      if (v) basics.append(el("dt", "", k), el("dd", k === "Example" ? "rd-ex" : "", v));
+    }
+    if (basics.children.length) inner.append(basics);
+
+    // La teoría del apunte.
+    const th = theoryFor(tag);
+    const body = th?.querySelector(":scope > .box-body")?.cloneNode(true);
+    if (body) {
+      body.className = "rd-full-theory";
+      inner.append(body);
+    } else {
+      inner.append(el("p", "rd-full-missing", `This note has no full theory for this yet (it goes in a "::: teoria ${tag}" box).`));
+    }
+
+    // Dónde aparece en este texto.
+    const occ = spans.filter((x) => !x.classList.contains("is-off") && tagsOf(x).includes(tag));
+    if (occ.length) {
+      const sec = el("section", "rd-full-occ");
+      sec.append(el("h3", "", `In this text (${occ.length})`));
+      const ol = el("ol");
+      for (const x of occ) {
+        const li = el("li");
+        const b = button("", "Go to this phrase in the text");
+        b.className = "rd-occ" + (x === s ? " is-this" : "");
+        b.append(el("span", "rd-occ-phrase", phraseOf(x, 120)));
+        if (x.dataset.n) b.append(el("span", "rd-occ-note", x.dataset.n));
+        b.addEventListener("click", () => {
+          closeTheory();
+          pin(x);
+          x.scrollIntoView?.({ block: "center", behavior: "smooth" });
+          x.focus?.({ preventScroll: true });
+        });
+        li.append(b);
+        ol.append(li);
+      }
+      sec.append(ol);
+      inner.append(sec);
+    }
+
+    overlay.replaceChildren(inner);
+    overlay.hidden = false;
+    overlay.scrollTop = 0;
+    document.documentElement.classList.add("rd-noscroll");
+    back.focus();
+  }
 
   apply();
 }

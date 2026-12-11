@@ -211,6 +211,9 @@ const BOXES = {
   problema: ["warning", "Problem", false], bug: ["warning", "Bug", false],
   // Idiomas: lectura con la gramática marcada (ver gramatica.js)
   lectura: ["reading", "Reading", false], cuento: ["reading", "Story", false], texto: ["reading", "Text", false],
+  // ::: teoria past-perfect …: la teoría completa de esas etiquetas, plegada en la nota;
+  // el botón ⤢ de la lectura la abre a pantalla completa (enhance.js).
+  teoria: ["details", "Full theory", false],
 };
 const THM_LIKE = new Set(["thm", "def", "prop"]);
 const normKind = (w) => w.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -298,6 +301,11 @@ md.renderer.rules.box_open = (tokens, idx, _o, env) => {
   const label = num ? `${name} ${num}` : name;
   const titleHTML = title ? md.renderInline(title, env) : "";
   const idAttr = id ? ` id="${id}"` : "";
+  if (kind === "teoria") {
+    const { tags } = parseGram(title || "");
+    const names = tags.map((x) => tagInfo(x).name).join(" · ");
+    return `<details class="box details theory" data-tags="${esc(tags.join(" "))}"${idAttr}${lineAttr(t)}><summary><span class="box-kind">${esc(label)}${names ? " · " + esc(names) : ""}</span></summary><div class="box-body">\n`;
+  }
   if (cls === "details") {
     // La ampliación del libro muestra siempre el rótulo, para que se note que no está en las PPT.
     const summary = kind === "libro" && title ? `${esc(label)} · ${titleHTML}` : title ? titleHTML : label;
