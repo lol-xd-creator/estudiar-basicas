@@ -615,7 +615,7 @@ md.inline.ruler.after("wikilink", "gram", (state, silent) => {
 });
 
 md.renderer.rules.gram_open = (tokens, idx, _o, env) => {
-  const { tags, note } = tokens[idx].meta;
+  const { tags, note, notes } = tokens[idx].meta;
   for (const set of env.gram ?? []) for (const t of tags) set.add(t);
   const cats = [];
   const vars = [];
@@ -627,10 +627,11 @@ md.renderer.rules.gram_open = (tokens, idx, _o, env) => {
     vars.push(`--k-${cat}:var(--gr-${id.replace(/[^\w-]/g, "")}, var(--gr-${cat}))`);
   }
   const names = tags.map((t) => tagInfo(t).name).join(" · ");
-  const tip = note ? `${names}: ${note}` : names;
+  const per = notes && Object.keys(notes).length ? notes : null;
+  const tip = note ? `${names}: ${note}` : per ? tags.map((t) => tagInfo(t).name + (per[t] ? ": " + per[t] : "")).join("\n") : names;
   return (
     `<span class="gr ${cats.map((c) => "c-" + c).join(" ")}" data-g="${esc(tags.join(" "))}"` +
-    `${note ? ` data-n="${esc(note)}"` : ""} title="${esc(tip)}" style="${vars.join(";")}">`
+    `${note ? ` data-n="${esc(note)}"` : ""}${per ? ` data-nt="${esc(JSON.stringify(per))}"` : ""} title="${esc(tip)}" style="${vars.join(";")}">`
   );
 };
 md.renderer.rules.gram_close = () => "</span>";

@@ -41,6 +41,11 @@ function setupReading(box, index) {
     s.removeAttribute("title"); // la explicación va en el panel, no en el tooltip
   }
   const tagsOf = (s) => (s.dataset.g || "").split(" ").filter(Boolean);
+  // La nota de una etiqueta en esa frase: la suya (data-nt) o la de la frase entera.
+  const noteOf = (s, t) => {
+    try { const per = s.dataset.nt ? JSON.parse(s.dataset.nt) : null; if (per?.[t]) return per[t]; } catch {}
+    return s.dataset.n || "";
+  };
   const info = (id) => data.tags[id] ?? { cat: "other", name: id, form: "", use: "", signals: "", example: "" };
 
   // Cuántas veces aparece cada etiqueta, para los filtros.
@@ -214,6 +219,8 @@ function setupReading(box, index) {
     if (outer) wrap.append(el("p", "rd-inside", "Inside:"));
     const phrase = s.textContent.replace(/\s+/g, " ").trim();
     wrap.append(el("blockquote", "rd-phrase", phrase.length > 140 ? phrase.slice(0, 137) + "…" : phrase));
+    // La nota de la frase entera va arriba, antes de las etiquetas: no es de ninguna en particular.
+    if (s.dataset.n && !outer) wrap.append(el("p", "rd-note", s.dataset.n));
     for (const t of tagsOf(s).filter((t) => !off.has(t))) {
       const i = info(t);
       const head = el("div", "rd-card-head");
@@ -226,8 +233,9 @@ function setupReading(box, index) {
         dl.append(el("dt", "", k), el("dd", k === "Example" ? "rd-ex" : "", v));
       }
       if (dl.children.length) wrap.append(dl);
+      const own = s.dataset.nt && noteOf(s, t) !== s.dataset.n ? noteOf(s, t) : "";
+      if (own) wrap.append(el("p", "rd-note", own));
     }
-    if (s.dataset.n) wrap.append(el("p", "rd-note", s.dataset.n));
     return wrap;
   };
   const unpin = () => {
@@ -344,7 +352,7 @@ function setupReading(box, index) {
     const kind = el("p", "rd-full-cat");
     kind.append(sample(i.cat, "Aa", tag), el("span", "", data.cats[i.cat]?.name ?? ""));
     head.append(kind, el("h2", "rd-full-title", i.name), el("blockquote", "rd-full-phrase", phraseOf(s)));
-    if (s.dataset.n) head.append(el("p", "rd-note", s.dataset.n));
+    if (noteOf(s, tag)) head.append(el("p", "rd-note", noteOf(s, tag)));
     inner.append(head);
 
     // Lo básico del registro, siempre.
@@ -375,7 +383,7 @@ function setupReading(box, index) {
         const b = button("", "Go to this phrase in the text");
         b.className = "rd-occ" + (x === s ? " is-this" : "");
         b.append(el("span", "rd-occ-phrase", phraseOf(x, 120)));
-        if (x.dataset.n) b.append(el("span", "rd-occ-note", x.dataset.n));
+        if (noteOf(x, tag)) b.append(el("span", "rd-occ-note", noteOf(x, tag)));
         b.addEventListener("click", () => {
           closeTheory();
           pin(x);

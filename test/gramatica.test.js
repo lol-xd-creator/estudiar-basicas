@@ -26,6 +26,15 @@ test("parseGram entiende alias, varias etiquetas y la nota", () => {
   assert.equal(tagInfo("made-up-tag").cat, "other");
 });
 
+test("con | cada etiqueta lleva su propia nota", () => {
+  assert.deepEqual(parseGram("passive: the wind did it | past-perfect: before 11:52 | vocab"), {
+    tags: ["passive", "past-perfect", "vocab"], note: "", notes: { passive: "the wind did it", "past-perfect": "before 11:52" },
+  });
+  const out = html("::: lectura\n[had been blown]{passive: by the wind | past-perfect: earlier}\n:::");
+  assert.match(out, /data-nt="\{&quot;passive&quot;:&quot;by the wind&quot;,&quot;past-perfect&quot;:&quot;earlier&quot;\}"/);
+  assert.doesNotMatch(out, / data-n="/);
+});
+
 test("[texto]{etiqueta} marca el texto, y se puede anidar", () => {
   const out = html("[If she [had read]{past-perfect} it, she [would have stayed]{modal}]{third-conditional: regret}.");
   assert.match(out, /<span class="gr c-cond" data-g="third-conditional" data-n="regret"[^>]*>If she <span class="gr c-tense" data-g="past-perfect"[^>]*>had read<\/span> it, she <span class="gr c-modal"/);

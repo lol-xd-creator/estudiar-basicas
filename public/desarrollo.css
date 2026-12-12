@@ -384,6 +384,7 @@ figure.code.is-tree pre .line { padding-left: 18px; }
   --gr-subject: #66e0ff;
   --gr-adverb: #b4e65a;
   --gr-linker: #c9a8ff;
+  --gr-compare: #ffb3a1;
   --gr-idiom: #ff9ad5;
   --gr-vocab: #a8b0b8;
   --gr-other: #a8b0b8;
@@ -418,6 +419,7 @@ figure.code.is-tree pre .line { padding-left: 18px; }
   --gr-subject: #0a7fa0;
   --gr-adverb: #5a8a10;
   --gr-linker: #6a3fc0;
+  --gr-compare: #c2410c;
   --gr-idiom: #b0287a;
   --gr-vocab: #6a727a;
   --gr-other: #6a727a;
@@ -537,6 +539,8 @@ figure.code.is-tree pre .line { padding-left: 18px; }
 .gr.c-clause::after { content: "⟩"; color: var(--k-clause); margin-left: 0.06em; }
 /* color de letra: conectores */
 .gr.c-linker { color: var(--k-linker); font-weight: 600; }
+/* barra abajo: comparaciones (con background-image, para no pisar el fondo de los tiempos) */
+.gr.c-compare { background-image: linear-gradient(var(--k-compare), var(--k-compare)); background-size: 100% 3px; background-position: 0 100%; background-repeat: no-repeat; padding-bottom: 0.08em; }
 /* marcos: expresiones y vocabulario */
 .gr.c-idiom { outline: 1.5px dashed color-mix(in srgb, var(--k-idiom) var(--rd-line-a), transparent); outline-offset: 1px; }
 .gr.c-vocab, .gr.c-other { outline: 1.5px dotted color-mix(in srgb, var(--k-vocab, var(--k-other)) var(--rd-line-a), transparent); outline-offset: 1px; }

@@ -25,6 +25,7 @@ export const CATEGORIES = {
   subject: { name: "Subjects & objects", channel: "overline" },
   adverb: { name: "Adverbs", channel: "dotted underline" },
   linker: { name: "Linking words", channel: "colored text" },
+  compare: { name: "Comparisons", channel: "bar below" },
   idiom: { name: "Idioms & collocations", channel: "dashed frame" },
   vocab: { name: "Vocabulary", channel: "dotted frame" },
   other: { name: "Other", channel: "dotted frame" },
@@ -64,6 +65,7 @@ const T = {
   "modal-obligation": ["modal", "Modal: obligation", "must / have to / need to + base verb", "Necessity. Must usually comes from the speaker; have to, from outside rules. Mustn't = it's forbidden; don't have to = it isn't necessary.", "must, have to, need to, mustn't, don't have to", "You must wear a helmet.", "obligation"],
   "modal-advice": ["modal", "Modal: advice", "should / ought to / had better + base verb", "Recommendations and opinions about the right thing to do. Had better adds a warning.", "should, ought to, had better", "You'd better leave now.", "advice"],
   "modal-possibility": ["modal", "Modal: possibility", "may / might / could + base verb", "Something that is possible but not certain. Might is a little less sure than may.", "may, might, could, perhaps", "It might snow tonight.", "possibility"],
+  "modal-polite": ["modal", "Modal: politeness", "would / could + base verb; would like + noun or to + verb; I'd say / I'd rather", "Softer, more polite requests, offers and opinions. Very common in interviews and at work: would like sounds better than want.", "would like, would you, could you, I'd say, I'd rather", "I'd like to ask you a few questions.", "polite would-polite"],
   "modal-deduction": ["modal", "Modal: deduction", "must / can't / might + base verb (present) · + have + past participle (past)", "Conclusions based on evidence: must = I'm sure it's true; can't = I'm sure it's false.", "must, can't, might, must have, can't have", "He must have forgotten.", "deduction"],
 
   // ---------- voz pasiva ----------
@@ -83,6 +85,9 @@ const T = {
   // ---------- oraciones subordinadas ----------
   "relative-clause": ["clause", "Relative clause", "who / which / that / whose / where / when + clause", "Adds information about a noun. Defining: it says which one (no commas). Non-defining: it adds extra information (between commas, never with \"that\").", "who, which, that, whose, where, when", "The man who called you is here.", "relative rel"],
   "reported-speech": ["clause", "Reported speech", "say / tell / ask + (that) + clause, usually one tense back", "Reporting what someone said. Tenses move back (am → was, will → would), and pronouns and time words change.", "said, told, asked, explained, that", "She said she was tired.", "reported"],
+  "direct-question": ["clause", "Direct question", "(question word) + auxiliary + subject + verb", "Asking something directly. The auxiliary (do, does, did, have, be, a modal) goes before the subject; with be, be itself moves.", "what, how, where, why, which, do/does/did", "How has your day been?", "question wh-question"],
+  "indirect-question": ["clause", "Indirect question", "Could you tell me / Do you know / I'd like to know + question word (or if) + subject + verb", "A more polite question inside another sentence. No inversion and no do/does/did: the word order is the same as in a statement.", "could you tell me, do you know, I wonder, I'd like to know, if, whether", "Could you tell me where the station is?", "embedded-question"],
+  "reported-question": ["clause", "Reported question", "asked (me) + question word (or if/whether) + subject + verb, usually one tense back", "Telling someone later what you were asked. No inversion, no question mark, and the tenses move back: \"How has your day been?\" → they asked me how my day had been.", "asked, wanted to know, wondered, if, whether", "She asked me what the weather was like.", ""],
   "time-clause": ["clause", "Time clause", "when / while / as soon as / before / after / until + clause", "Says when something happens. In future time clauses, use the present, not will: When I arrive, I'll call you.", "when, while, as soon as, until, before, after", "As soon as she arrived, it started to rain.", ""],
 
   // ---------- sujetos y objetos ----------
@@ -102,7 +107,13 @@ const T = {
   "linker-contrast": ["linker", "Linker: contrast", "but, however, although, even though, despite, whereas", "Introduces an idea that contrasts with the previous one. Despite / in spite of + noun or -ing.", "", "Although it was late, we kept talking.", "contrast"],
   "linker-cause": ["linker", "Linker: cause and result", "because, since, as, so, therefore, as a result", "Connects a cause with its effect.", "", "It was raining, so we stayed in.", "cause"],
   "linker-addition": ["linker", "Linker: addition", "and, also, moreover, in addition, besides, as well", "Adds a similar idea.", "", "It's cheap. Moreover, it's fast.", "addition"],
+  "discourse-marker": ["linker", "Discourse marker", "well, actually, to be honest, I mean, you know, let me think", "Small words that organize spoken English: they give you time to think, soften an answer, correct yourself or show your attitude. They don't change the grammar of the sentence.", "", "Well, to be honest, I'm not sure.", "filler"],
   "linker-sequence": ["linker", "Linker: sequence", "first, then, next, after that, finally, meanwhile", "Orders events or steps in time.", "", "First, boil the water. Then add the pasta.", "sequence"],
+
+  // ---------- comparaciones ----------
+  "comparative": ["compare", "Comparative", "short adjective + -er (than) · more / less + long adjective (than) · irregular: better, worse, further", "Comparing two things. Than introduces the second one. Much, a lot, far and a bit go before it to say how big the difference is.", "than, much, a lot, a bit, even", "Online classes are more flexible than face-to-face ones.", "comp"],
+  "superlative": ["compare", "Superlative", "the + adjective + -est · the most / the least + long adjective · irregular: the best, the worst", "Saying which one is at the top or bottom of a group. Usually with the, and often followed by in / of / that I've ever…", "the most, the best, of all, ever", "It was the most useful course I've ever taken.", "sup"],
+  "as-as": ["compare", "As … as", "(not) as + adjective/adverb + as", "Saying that two things are equal, or with not, that the first is less. Not as … as is a softer way to say less … than.", "as … as, not as … as, just as", "Online classes aren't as social as face-to-face ones.", "equality"],
 
   // ---------- expresiones ----------
   "idiom": ["idiom", "Idiom", "a fixed expression", "Its meaning isn't the sum of its words, so it has to be learned as a whole.", "", "It's raining cats and dogs.", ""],
@@ -123,17 +134,26 @@ const norm = (s) => s.trim().toLowerCase().replace(/[\s_]+/g, "-");
 
 // "past-simple passive: a note" → { tags: ["past-simple", "passive"], note: "a note" }
 // Las etiquetas que no están en el registro se conservan tal cual (categoría "other").
+// "etiquetas: nota". Con " | " cada parte tiene sus etiquetas y su nota:
+// "passive: the wind did it | past-perfect: before 11:52". Con una sola
+// parte, la nota es de la frase entera (note); con varias, de cada etiqueta (notes).
 export function parseGram(spec) {
-  const i = spec.indexOf(":");
-  const head = i < 0 ? spec : spec.slice(0, i);
-  const note = i < 0 ? "" : spec.slice(i + 1).trim();
+  const parts = spec.split(/\s+\|\s+/);
   const tags = [];
-  for (const raw of head.split(/[\s,]+/).filter(Boolean)) {
-    const t = norm(raw);
-    const id = TAGS[t] ? t : ALIAS[t] ?? t;
-    if (!tags.includes(id)) tags.push(id);
+  const notes = {};
+  for (const part of parts) {
+    const i = part.indexOf(":");
+    const head = i < 0 ? part : part.slice(0, i);
+    const n = i < 0 ? "" : part.slice(i + 1).trim();
+    for (const raw of head.split(/[\s,]+/).filter(Boolean)) {
+      const t = norm(raw);
+      const id = TAGS[t] ? t : ALIAS[t] ?? t;
+      if (!tags.includes(id)) tags.push(id);
+      if (parts.length > 1 && n) notes[id] = n;
+    }
   }
-  return { tags, note };
+  const one = parts.length === 1 && spec.includes(":") ? spec.slice(spec.indexOf(":") + 1).trim() : "";
+  return parts.length > 1 ? { tags, note: "", notes } : { tags, note: one };
 }
 
 export const tagInfo = (id) => TAGS[id] ?? { cat: "other", name: id.replace(/-/g, " "), form: "", use: "", signals: "", example: "" };
